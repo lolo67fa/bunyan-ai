@@ -1,4 +1,4 @@
-# BUNYAN AI — بُنيان · Presentation Notes
+# BUNYAN AI (<bdi lang="ar">بُنيان</bdi>) · Presentation Notes
 
 Short lines to say in our own words, one part for each of the five evaluation sections. Every number
 here is documented in the [technical documentation](BUNYAN-TECHNICAL-DOCUMENTATION.md); we do not add
@@ -127,8 +127,8 @@ Links:
 ## Questions to expect
 
 - **"Does the site really use Claude?"**
-  - "Not on the public site, to keep costs under control. But we tested it in five paid runs, and one
-    of them went through the whole pipeline with eight out of eight."
+  - "Not on the public site, to keep costs under control. But we tested it with five paid requests, and one real
+    output went through the whole pipeline with eight out of eight."
 - **"Why don't all the agents use AI?"**
   - "Anything with one right answer we compute in code, so it is more accurate, cheaper and never
     guesses."

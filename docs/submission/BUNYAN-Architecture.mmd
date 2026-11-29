@@ -1,0 +1,42 @@
+%% BUNYAN AI: system architecture (editable source; the drawn export is bunyan-architecture.svg)
+%% Solid = runs on the live demo. Dashed = Claude, a paid model, switched off on the public demo.
+flowchart LR
+  user["User<br/>web browser, Arabic or English"]
+
+  subgraph docker["One Docker image on Railway"]
+    direction TB
+    fe["React 19 + Vite<br/>idea, review, stages, Tests view, preview"]
+    api["FastAPI backend<br/>signed guest cookie, owner checks, quotas"]
+    ba["1 · Business Analyst<br/>idea → requirements.json<br/>mock mode on the demo"]
+    orch["Orchestrator<br/>backend/orchestrator/pipeline.py<br/>starts after approval"]
+    arch["2 · Architect<br/>→ architecture.json"]
+    dev["3 · Developer<br/>→ index.html, style.css, app.js"]
+    qa["4 · QA Tester<br/>8 fixed checks → test_report.json"]
+    pm["5 · Project Manager<br/>→ project_plan.md, risks.md"]
+    pw["Playwright + Chromium<br/>on 127.0.0.1"]
+    store[("Project storage<br/>/data volume")]
+    out["Preview (CSP sandbox) + ZIP"]
+  end
+
+  claude["Anthropic Claude API<br/>claude-opus-5-5<br/>protected, $5 lifetime budget"]
+  gha["GitHub Actions<br/>CI on every push<br/>manual paid BA test"]
+
+  user -- HTTPS --> fe --> api --> ba
+  ba -. "llm mode only (off on demo)" .-> claude
+  gha -. "paid test, typed confirmation" .-> claude
+  api -- "approve → background task" --> orch
+  orch --> arch --> dev --> qa --> pm --> out
+  qa -- "repair ≤ 2, re-test only if files changed" --> dev
+  qa --> pw
+  arch --> store
+  out -- "result returned" --> user
+
+  classDef agent fill:#ffffff,stroke:#5b3fa8,stroke-width:2px,color:#17123a;
+  classDef soft fill:#f3f0fb,stroke:#cfc6ec,color:#17123a;
+  classDef llm fill:#ffffff,stroke:#8a6a2f,stroke-width:2px,stroke-dasharray:6 4,color:#17123a;
+  classDef endnode fill:#5b3fa8,stroke:#5b3fa8,color:#ffffff;
+  class fe,api,ba,orch,arch,dev,qa,pm agent;
+  class user,pw,store,gha soft;
+  class claude llm;
+  class out endnode;
+  style docker fill:#fbfaff,stroke:#5b3fa8,stroke-dasharray:6 6,color:#5b3fa8;

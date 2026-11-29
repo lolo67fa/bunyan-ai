@@ -1,26 +1,47 @@
-%% BUNYAN AI workflow and project statuses (main @ 03ea778).
-%% Status names are the values of project["status"] in backend/main.py and
-%% backend/orchestrator/pipeline.py. Repair limit: MAX_REPAIRS = 2 (backend/agents/developer/repair.py).
+%% BUNYAN AI: from idea to application (editable source; the drawn export is bunyan-ai-workflow.svg)
+%% Status names are the real values in backend/main.py and backend/orchestrator/pipeline.py.
 flowchart TD
-    idea(["User enters an idea<br/>POST /projects"]) --> analyzing["analyzing<br/>Business Analyst → requirements.json"]
-    analyzing --> verdict{"Analyst verdict"}
-    verdict -- "needs_clarification" --> clar["awaiting_clarification<br/>user answers questions"]
-    clar -- "POST /answers" --> analyzing
-    verdict -- "rejected_out_of_scope" --> rejected(["rejected<br/>out-of-scope features listed"])
-    verdict -- "ready_for_review" --> review["awaiting_approval<br/>user reviews requirements"]
-    review -- "request changes<br/>POST /approve approved=false" --> analyzing
-    review -- "approve<br/>POST /approve approved=true" --> designing["designing<br/>Architect → architecture.json"]
-    designing --> developing["developing<br/>Developer → index.html, style.css, app.js"]
-    developing --> testing["testing<br/>QA: 8 checks in real Chromium → test_report.json"]
-    testing --> qaok{"QA passed?"}
-    qaok -- "yes" --> documenting["documenting<br/>Project Manager → project_plan.md, risks.md"]
-    qaok -- "no" --> budget{"repairs used < 2?"}
-    budget -- "yes" --> repairing["repairing<br/>Developer restores files that differ<br/>from the approved contracts"]
-    repairing --> changed{"any file changed?"}
-    changed -- "yes: re-test" --> testing
-    changed -- "no: stop, no repair claimed" --> documenting
-    budget -- "no: stop" --> documenting
-    documenting --> completed(["completed<br/>preview, ZIP, real QA result kept"])
-    designing -. "stage error" .-> failed(["failed<br/>error code and reason"])
-    developing -. "stage error" .-> failed
-    testing -. "QA blocked" .-> failed
+  idea["Idea submitted<br/>Arabic or English, 3–4,000 characters"]
+  ba["1 · Business Analyst<br/>mock on the demo → requirements.json<br/><code>analyzing</code>"]
+  scope{"Clear and in scope?"}
+  clar["Clarification<br/>user answers the questions<br/><code>awaiting_clarification</code>"]
+  rej["Rejected<br/>unsupported features listed<br/><code>rejected</code>"]
+  review["2 · User review<br/>nothing is built yet<br/><code>awaiting_approval</code>"]
+  approve{"Approve?"}
+  arch["3 · Architect → architecture.json<br/><code>designing</code>"]
+  dev["4 · Developer → index.html, style.css, app.js<br/><code>developing</code>"]
+  qa["5 · QA Tester: 8 checks, Playwright in Chromium<br/><code>testing</code>"]
+  result{"QA result?"}
+  budget{"Repairs used < 2?"}
+  repair["6 · Repair: restore_from_contracts<br/><code>repairing</code>"]
+  changed{"Files changed?"}
+  pm["7 · Project Manager<br/>plan + risks from the real QA result<br/><code>documenting</code>"]
+  done["Completed: preview, ZIP, Tests view<br/><code>completed</code>"]
+  failed["Failed: QA blocked or a stage error<br/>error code shown, files kept<br/><code>failed</code>"]
+
+  idea --> ba --> scope
+  scope -- "missing info" --> clar -- "re-analyse" --> ba
+  scope -- "out of scope" --> rej
+  scope -- ready --> review --> approve
+  approve -- "request changes (feedback ≥ 3 characters)" --> ba
+  approve -- "approve: orchestrator starts in the background" --> arch
+  arch --> dev --> qa --> result
+  result -- passed --> pm
+  result -- blocked --> failed
+  result -- failed --> budget
+  budget -- yes --> repair --> changed
+  changed -- "yes → QA re-tests" --> qa
+  changed -- "no: stop (no_change), nothing claimed" --> pm
+  budget -- "no: 2 repairs used, failure reported" --> pm
+  pm --> done
+
+  classDef agent fill:#ffffff,stroke:#5b3fa8,stroke-width:2px,color:#17123a;
+  classDef decision fill:#ece8f8,stroke:#5b3fa8,stroke-width:2px,color:#17123a;
+  classDef soft fill:#f3f0fb,stroke:#cfc6ec,color:#17123a;
+  classDef off fill:#f6efe2,stroke:#d9c7a0,color:#7a5a1e;
+  classDef endnode fill:#5b3fa8,stroke:#5b3fa8,color:#ffffff;
+  class ba,review,arch,dev,qa,repair,pm agent;
+  class scope,approve,result,budget,changed decision;
+  class idea,clar soft;
+  class rej,failed off;
+  class done endnode;

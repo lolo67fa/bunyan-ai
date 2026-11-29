@@ -34,6 +34,13 @@
 > [Presentation notes](docs/BUNYAN-PRESENTATION-NOTES.md) ([PDF](docs/BUNYAN-PRESENTATION-NOTES.pdf)) ·
 > Diagrams: [architecture](docs/diagrams/bunyan-architecture.svg), [AI workflow](docs/diagrams/bunyan-ai-workflow.svg)
 > (editable Mermaid sources next to them).
+>
+> **Final submission package:** [docs/submission/](docs/submission/) — presentation (16:9
+> [PDF](docs/submission/BUNYAN-Final-Presentation.pdf), [PPTX](docs/submission/BUNYAN-Final-Presentation.pptx)),
+> [speaker notes](docs/submission/BUNYAN-Speaker-Notes.pdf), [PRD](docs/submission/BUNYAN-PRD.pdf),
+> [technical documentation](docs/submission/BUNYAN-Technical-Documentation.pdf),
+> [submission summary](docs/submission/BUNYAN-Submission-Summary.pdf), diagrams, and the
+> [requirements compliance checklist](docs/submission/BUNYAN-Requirements-Compliance-Checklist.md).
 
 ---
 
@@ -505,13 +512,17 @@ merges, deployments and paid model calls, and verified the results. Those commit
 
 ```bash
 git clone https://github.com/lolo67fa/bunyan-ai.git && cd bunyan-ai
-cp deploy.env.example deploy.env          # BUNYAN_AUTH=guest and BA_MODE=mock work without any key
-# set BUNYAN_SESSION_SECRET in deploy.env to a long random value, e.g. from: openssl rand -hex 32
+cp deploy.env.example deploy.env
+# In deploy.env set (the example defaults to BUNYAN_AUTH=required, which needs tester logins):
+#   BUNYAN_AUTH=guest                      # anonymous guest sessions, like the live demo
+#   BUNYAN_SESSION_SECRET=<32+ random characters, e.g. from: openssl rand -hex 32>
+#   BUNYAN_COOKIE_SECURE=false             # only for plain http://localhost
+# Keep BA_MODE=mock: guest mode refuses to start with the paid analyst. No API key is needed.
 docker compose up --build -d              # then open http://localhost:8080
 ```
 
-For plain `http://localhost` also set `BUNYAN_COOKIE_SECURE=false` in `deploy.env`. Details, security
-controls and Railway: [DEPLOY.md](DEPLOY.md).
+Details, security controls and Railway: [DEPLOY.md](DEPLOY.md). Never commit `deploy.env` or `.env`;
+only the `*.example` files with empty or safe values are in Git.
 
 **For development (Python 3.11, Node.js 22):**
 
@@ -637,9 +648,10 @@ Results will be recorded with the actual values measured during Week 4 evaluatio
 
 ## Additional Documentation
 
+- [Final submission package: slides, speaker notes, PDFs, diagrams, compliance checklist](docs/submission/)
 - [Submission summary: the five evaluation sections in one document](docs/BUNYAN-SUBMISSION-SUMMARY.md) ([PDF](docs/BUNYAN-SUBMISSION-SUMMARY.pdf))
 - [Product Requirements Document (PRD)](docs/BUNYAN-PRD.md) ([PDF](docs/BUNYAN-PRD.pdf))
-- [Technical documentation: architecture, AI workflow, decisions, challenges, experiments, contributions](docs/BUNYAN-TECHNICAL-DOCUMENTATION.md)
+- [Technical documentation: architecture, AI workflow, decisions, challenges, experiments, contributions](docs/BUNYAN-TECHNICAL-DOCUMENTATION.md) ([PDF](docs/submission/BUNYAN-Technical-Documentation.pdf))
 - [Presentation notes for the team](docs/BUNYAN-PRESENTATION-NOTES.md) ([PDF](docs/BUNYAN-PRESENTATION-NOTES.pdf))
 - Diagrams: [architecture](docs/diagrams/bunyan-architecture.mmd), [AI workflow](docs/diagrams/bunyan-ai-workflow.mmd) (Mermaid sources, with SVG exports)
 - [Submission package](docs/SUBMISSION.md)

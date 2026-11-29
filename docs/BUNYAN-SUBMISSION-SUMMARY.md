@@ -1,4 +1,4 @@
-# BUNYAN AI — بُنيان · Submission Summary
+# BUNYAN AI (<bdi lang="ar">بُنيان</bdi>) · Submission Summary
 
 **Tuwaiq Club, King Saud University** · Six-member team · Multi-agent AI platform for CRUD web applications
 
@@ -7,7 +7,7 @@
 | GitHub | https://github.com/lolo67fa/bunyan-ai |
 | Live demo | https://bunyan-production-dfa4e72b.up.railway.app (guest access, no login) |
 | Baseline | `main` @ `03ea778` (November 21, 2026), CI run 44944833894: success |
-| Full documents | [PRD](BUNYAN-PRD.md) · [Technical documentation](BUNYAN-TECHNICAL-DOCUMENTATION.md) · [Presentation notes](BUNYAN-PRESENTATION-NOTES.md) |
+| Full documents | [PRD](BUNYAN-PRD.md) · [Technical documentation](BUNYAN-TECHNICAL-DOCUMENTATION.md) · [Speaker notes](BUNYAN-PRESENTATION-NOTES.md) · [Submission package](submission/) |
 
 ---
 
@@ -100,7 +100,7 @@ Limitation: a fixed order, and only what the template supports.
 
 ## 4. Challenges, testing and results
 
-**Challenge 1: contracts across five agents with real LLM output.**
+**Challenge 1: multi-agent integration** (contracts across five agents and real LLM output).
 - What went wrong:
   - `idea`/`prompt` mismatch (422);
   - `/approve` accepting change requests as approvals;
@@ -111,7 +111,7 @@ Limitation: a fixed order, and only what the template supports.
   on real model outputs.
 - Result: 0 unmapped messages; a real-model app reached QA 8/8.
 
-**Challenge 2: paid AI on a public demo.**
+**Challenge 2: reliable and secure AI operations** (browser QA, controlled repair, paid-AI safety, isolation).
 - One request per analysis; the server refuses unsafe settings at startup.
 - Guests can never reach the paid analyst.
 - Access codes with daily caps.
@@ -120,7 +120,7 @@ Limitation: a fixed order, and only what the template supports.
 
 **Testing.** Unit and contract tests per agent; hand-off tests with real model outputs; API and
 pipeline tests; real-browser QA through the API; security, guest-isolation and budget tests; Docker and
-live journeys. Simulated model responses are used everywhere except the five paid runs.
+live journeys. Simulated model responses are used everywhere except the five paid requests (four runs).
 
 **CI on `main` (run 44944833894):**
 
@@ -136,17 +136,18 @@ live journeys. Simulated model responses are used everywhere except the five pai
 | Developer smoke test | PASS |
 | React tests / build | 27/27 / built |
 
-**Experiments:**
+**Experiments** (full table with model, environment and lessons: technical documentation §7.3):
 
-| Experiment | Result | Evidence |
-|---|---|---|
-| A. Arabic generation | Arabic inventory: `completed`, QA 8/8 (CI). Real-model library app: QA 8/8 (recorded) | CI `[arabic-inventory]`; paid run 44769184001 |
-| B. English generation | Task manager and appointment booking: QA 8/8, ZIP matches the stored files | CI `[english-task-manager]`, `[appointment-booking]` |
-| C. QA failure and repair | Broken persistence caught by real QA (CI); recorded repair 7/8 → `app.js` restored → 8/8 | CI; `docs/SUBMISSION.md` §9 |
-| D. Guest isolation | Other guests and forged cookies get 404; live unknown project → 404 | 18 guest-mode and 16 security tests |
-| E. Cumulative budget | Refused at $5, survives restarts, shared by analysis and AI repair, fails closed | 22 tests (code level) |
-| F. Protected analyst | Guests get mock; codes unlock one session; caps enforced; real output replayed | 18 tests, no paid call |
-| G. Production upgrade | Old projects and cookies intact after deployment `d0d16d96` | Recorded by the team |
+| Experiment | Expected | Actual | Status | Evidence |
+|---|---|---|---|---|
+| A. Arabic CRUD | QA 8/8, RTL app, full ZIP | Arabic inventory 8/8 (mock, CI); real-Claude library app 8/8 (recorded) | Passed | CI `[arabic-inventory]`; paid run 44769184001 |
+| B. English CRUD | QA 8/8, ZIP equal to stored files | Task manager and booking 8/8 (mock, CI) | Passed | CI `[english-task-manager]`, `[appointment-booking]` |
+| C. QA failure + repair | Defect caught, repaired, re-tested | Caught in CI; 7/8 → `app.js` restored → 8/8 (Docker, recorded) | Passed | CI; `test_repair_loop.py`; `docs/SUBMISSION.md` §9 |
+| D. Guest isolation | 404 for other guests and forged cookies | 18 + 16 tests; unknown project → 404 live | Passed | `test_guest_mode.py`, `test_club_security.py` |
+| E. $5 budget | Refused at $5; survives restart | 22 tests (simulated model) | Passed in code | `test_llm_budget.py` |
+| F. Protected analyst | Only codes unlock Claude | 18 tests, no paid call | Passed in code | `test_llm_access.py` |
+| G. Railway persistence | Data kept after a deployment | Old projects and cookies intact after `d0d16d96` | Recorded | `docs/SUBMISSION.md` §5 |
+| H. Real output → Architect | 0 unmapped messages | 7 and 8 unmapped and a v0.3.0 crash; 0 after the fix | Failed → fixed | `d46a166`, real-output fixtures |
 
 **Failures we learned from:**
 - CI that was green but ran no tests.
@@ -183,6 +184,8 @@ lead (42 co-authored commits), not a team member.
 
 ## Compliance checklist
 
+The complete, requirement-by-requirement matrix is in [submission/BUNYAN-Requirements-Compliance-Checklist.md](submission/BUNYAN-Requirements-Compliance-Checklist.md).
+
 | Evaluator requirement | Where it is covered |
 |---|---|
 | Problem statement | PRD §1; this summary §1 |
@@ -199,11 +202,11 @@ lead (42 co-authored commits), not a team member.
 | Alternatives and failed approaches | Technical doc §5.3 |
 | Two main challenges | Technical doc §6 |
 | Testing methodology (simulated vs real model) | Technical doc §7.1 |
-| Real experiments (A–G) with evidence | Technical doc §7.3 |
+| Real experiments (A–H, including one failed) with expected/actual results | Technical doc §7.3 |
 | Unsuccessful experiments | Technical doc §7.4 |
 | Results summary | Technical doc §7.5 |
 | Team contribution table with evidence | Technical doc §8; this summary §5 |
 | Project links and tested commit | PRD header and §7; this summary header |
 | README links to the documents | `README.md` "Additional Documentation" |
-| Presentation notes for the team | `docs/BUNYAN-PRESENTATION-NOTES.md` (+ PDF) |
+| Slides (16:9) and separate speaker notes | `docs/submission/BUNYAN-Final-Presentation.pdf`, `BUNYAN-Speaker-Notes.pdf` |
 | Evidence gaps stated | PRD §9; Technical doc §9 |

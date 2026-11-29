@@ -1,15 +1,16 @@
-# BUNYAN AI — بُنيان: Project Overview and Product Requirements Document
+# BUNYAN AI (<bdi lang="ar">بُنيان</bdi>): Project Overview and Product Requirements Document
 
 | | |
 |---|---|
-| **Product** | BUNYAN AI — بُنيان ("structure, building") |
+| **Product** | BUNYAN AI, <bdi lang="ar">بُنيان</bdi> ("structure, building") |
 | **Category** | Agentic AI · Multi-agent systems · AI-assisted software development |
 | **Team** | Six members: Ghala Alshreef (project lead), Naifah, Yara, Sara, Jood, Alanoud |
 | **Organization** | Tuwaiq Club, King Saud University |
 | **Repository** | https://github.com/lolo67fa/bunyan-ai |
 | **Live demo** | https://bunyan-production-dfa4e72b.up.railway.app |
 | **Baseline** | `main` @ [`03ea778`](https://github.com/lolo67fa/bunyan-ai/commit/03ea778) (November 21, 2026) |
-| **Companion documents** | [Technical documentation](BUNYAN-TECHNICAL-DOCUMENTATION.md) · [Submission summary](BUNYAN-SUBMISSION-SUMMARY.md) · [Presentation notes](BUNYAN-PRESENTATION-NOTES.md) |
+| **Companion documents** | [Technical documentation](BUNYAN-TECHNICAL-DOCUMENTATION.md) · [Submission summary](BUNYAN-SUBMISSION-SUMMARY.md) · [Speaker notes](BUNYAN-PRESENTATION-NOTES.md) · [Submission package](submission/) · [Compliance checklist](submission/BUNYAN-Requirements-Compliance-Checklist.md) |
+| **Document status** | Verified against the code on `main` and GitHub on November 29, 2026 |
 
 **How to read this document.** Every capability is labelled with its real state:
 
@@ -100,7 +101,7 @@ user metrics were collected (see [§9](#9-evidence-gaps)).
 | Natural-language idea submission | Live | `POST /projects` (`backend/main.py`), React idea page |
 | Arabic and English (RTL/LTR UI, Arabic and Gulf-dialect ideas) | Live | BA language detection, samples `inventory_dialect_ar`, CI scenario `arabic-inventory` |
 | Requirements analysis with clarification, approval and change requests | Live (mock analyst) | `awaiting_clarification`, `awaiting_approval`, `/answers`, `/approve` |
-| Real LLM requirements analysis (Claude `claude-opus-5-5`) | **Implemented, off** on the live demo | 5 paid GitHub Actions runs, see the technical documentation §4.3 |
+| Real LLM requirements analysis (Claude `claude-opus-5-5`) | **Implemented, off** on the live demo | 4 paid GitHub Actions runs (5 requests), see [technical documentation §2.4 and §7.3](BUNYAN-TECHNICAL-DOCUMENTATION.md#73-experiments) |
 | Protected real analyst for invited testers (access codes, quotas, budget) | **Implemented, off** | `backend/llm_access.py`, `tests/test_llm_access.py` (18 passed) |
 | Architecture planning (`architecture.json`) | Live | `backend/agents/architect`, 60 tests in CI |
 | Automated app generation | Live | `backend/agents/developer`, `templates/crud`, CI smoke test |
@@ -116,7 +117,7 @@ user metrics were collected (see [§9](#9-evidence-gaps)).
 **Mock versus real model, stated plainly.** The public demo's Business Analyst runs in `mock` mode:
 it recognises predefined example domains (tasks, inventory, appointments/bookings and similar) and
 asks for clarification or refuses other ideas. Real Claude analysis exists, is tested, and ran in
-five recorded paid runs, but it is not offered to anonymous visitors. The other four agents never
+five paid requests in four recorded GitHub Actions runs, but it is not offered to anonymous visitors. The other four agents never
 call a model on the live site.
 
 ## 5. Requirements
@@ -236,6 +237,11 @@ The README defined evaluation criteria before results were known. Measured value
 |---|---|---|---|
 | [#20](https://github.com/lolo67fa/bunyan-ai/pull/20) | Naifah (`alnaifa-a`) | Generated apps in the Bunyan visual identity | Open, not merged |
 | [#21](https://github.com/lolo67fa/bunyan-ai/pull/21) | Naifah (`alnaifa-a`) | Frontend fixes from the identity review | Open, not merged |
+| [#25](https://github.com/lolo67fa/bunyan-ai/pull/25) | Ghala (`lolo67fa`) | PRD, technical documentation, diagrams, submission summary and PDFs | Open, not merged (CI green) |
+| `docs/bunyan-final-submission-completion` | Ghala (`lolo67fa`) | This submission package: slides, speaker notes, PDFs, diagrams, compliance checklist (includes #25's commits) | Open, not merged |
+
+Statuses checked on GitHub on November 29, 2026. Pull requests #1–#19 and #22–#24 are merged, except
+PRs #11 and #13, which were closed because their work was integrated through #14.
 
 ## 9. Evidence gaps
 
@@ -244,7 +250,7 @@ Stated so that reviewers know what is **not** proven:
 1. **No user study.** Target-user value is argued, not measured.
 2. **No model comparison.** Only `claude-opus-5-5` was used; no other model or provider was evaluated.
 3. **No end-to-end timing study.** Only individual durations are recorded.
-4. **Real-LLM analyses are few:** five paid runs (about $1.29 estimated in total). They prove the path
+4. **Real-LLM analyses are few:** five paid requests in four runs (about $1.29 estimated in total). They prove the path
    works; they are not a statistical evaluation.
 5. **The AI repair strategy was never run with a paid call.**
 6. **Railway's deployment history and the live budget/visitor numbers** cannot be inspected from the
