@@ -1,0 +1,26 @@
+%% BUNYAN AI workflow and project statuses (main @ 03ea778).
+%% Status names are the values of project["status"] in backend/main.py and
+%% backend/orchestrator/pipeline.py. Repair limit: MAX_REPAIRS = 2 (backend/agents/developer/repair.py).
+flowchart TD
+    idea(["User enters an idea<br/>POST /projects"]) --> analyzing["analyzing<br/>Business Analyst → requirements.json"]
+    analyzing --> verdict{"Analyst verdict"}
+    verdict -- "needs_clarification" --> clar["awaiting_clarification<br/>user answers questions"]
+    clar -- "POST /answers" --> analyzing
+    verdict -- "rejected_out_of_scope" --> rejected(["rejected<br/>out-of-scope features listed"])
+    verdict -- "ready_for_review" --> review["awaiting_approval<br/>user reviews requirements"]
+    review -- "request changes<br/>POST /approve approved=false" --> analyzing
+    review -- "approve<br/>POST /approve approved=true" --> designing["designing<br/>Architect → architecture.json"]
+    designing --> developing["developing<br/>Developer → index.html, style.css, app.js"]
+    developing --> testing["testing<br/>QA: 8 checks in real Chromium → test_report.json"]
+    testing --> qaok{"QA passed?"}
+    qaok -- "yes" --> documenting["documenting<br/>Project Manager → project_plan.md, risks.md"]
+    qaok -- "no" --> budget{"repairs used < 2?"}
+    budget -- "yes" --> repairing["repairing<br/>Developer restores files that differ<br/>from the approved contracts"]
+    repairing --> changed{"any file changed?"}
+    changed -- "yes: re-test" --> testing
+    changed -- "no: stop, no repair claimed" --> documenting
+    budget -- "no: stop" --> documenting
+    documenting --> completed(["completed<br/>preview, ZIP, real QA result kept"])
+    designing -. "stage error" .-> failed(["failed<br/>error code and reason"])
+    developing -. "stage error" .-> failed
+    testing -. "QA blocked" .-> failed

@@ -1,0 +1,38 @@
+%% BUNYAN AI system architecture (main @ 03ea778).
+%% Source of truth: backend/main.py, backend/orchestrator/pipeline.py, Dockerfile, railway.json.
+%% Dashed arrow: optional path that is switched off on the public demo.
+%% The image runs as a non-root user with a persistent /data volume (Dockerfile, compose.yaml).
+flowchart TB
+    user(["User in a browser"])
+
+    subgraph railway["Railway · one Docker image"]
+        direction TB
+        fe["React frontend<br/>Vite build, Riyadh theme, Arabic RTL / English LTR"]
+        api["FastAPI backend · backend/main.py<br/>guest sessions, owner checks, quotas, Origin check"]
+        ba["1 · Business Analyst<br/>mock (public demo) or Claude"]
+        orch["Orchestrator · backend/orchestrator/pipeline.py<br/>runs in the background after user approval"]
+
+        subgraph agents["Agents run in a fixed order"]
+            direction LR
+            arch["2 · Architect<br/>architecture.json"]
+            dev["3 · Developer<br/>index.html, style.css, app.js"]
+            qa["4 · QA Tester<br/>8 checks → test_report.json"]
+            pm["5 · Project Manager<br/>project_plan.md, risks.md"]
+            arch --> dev --> qa --> pm
+            qa -- "real defects, at most 2 repairs" --> dev
+        end
+
+        pw["Playwright + Chromium"]
+        store[("Project storage<br/>JSON and files on /data")]
+        out["Sandboxed preview + ZIP download"]
+    end
+
+    llm[("Anthropic API<br/>claude-opus-5-5")]
+
+    user --> fe -- "REST / JSON" --> api
+    api -- "idea, answers, change requests" --> ba
+    ba -. "llm mode only, off on the public demo" .-> llm
+    api -- "approve" --> orch --> arch
+    qa --> pw
+    orch --> store
+    api --> out --> user
