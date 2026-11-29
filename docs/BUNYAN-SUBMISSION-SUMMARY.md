@@ -7,7 +7,7 @@
 | GitHub | https://github.com/lolo67fa/bunyan-ai |
 | Live demo | https://bunyan-production-dfa4e72b.up.railway.app (guest access, no login) |
 | Baseline | `main` @ `03ea778` (November 21, 2026), CI run 44944833894: success |
-| Full documents | [PRD](BUNYAN-PRD.md) · [Technical documentation](BUNYAN-TECHNICAL-DOCUMENTATION.md) · [Arabic presentation notes](BUNYAN-PRESENTATION-NOTES.md) |
+| Full documents | [PRD](BUNYAN-PRD.md) · [Technical documentation](BUNYAN-TECHNICAL-DOCUMENTATION.md) · [Presentation notes](BUNYAN-PRESENTATION-NOTES.md) |
 
 ---
 
@@ -193,7 +193,7 @@ lead (42 co-authored commits), not a team member.
 | Architecture diagram (Mermaid + SVG) | Technical doc §1; `docs/diagrams/bunyan-architecture.{mmd,svg}` |
 | AI workflow step by step, inputs/outputs, contracts, QA decision, repair limits, where the LLM is used | Technical doc §2; `docs/diagrams/bunyan-ai-workflow.{mmd,svg}` |
 | Why specialised agents (benefits and limits) | Technical doc §3 |
-| 60–90 second diagram explanation | Technical doc §4; Arabic notes §2 |
+| 60–90 second diagram explanation | Technical doc §4; presentation notes §2 |
 | Tech stack table with trade-offs | Technical doc §5.1 |
 | Key technical decisions | Technical doc §5.2 |
 | Alternatives and failed approaches | Technical doc §5.3 |
@@ -205,5 +205,5 @@ lead (42 co-authored commits), not a team member.
 | Team contribution table with evidence | Technical doc §8; this summary §5 |
 | Project links and tested commit | PRD header and §7; this summary header |
 | README links to the documents | `README.md` "Additional Documentation" |
-| Arabic presentation notes | `docs/BUNYAN-PRESENTATION-NOTES.md` |
+| Presentation notes for the team | `docs/BUNYAN-PRESENTATION-NOTES.md` (+ PDF) |
 | Evidence gaps stated | PRD §9; Technical doc §9 |

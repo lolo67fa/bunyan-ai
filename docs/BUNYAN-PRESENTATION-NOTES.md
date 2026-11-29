@@ -1,117 +1,139 @@
-# بُنيان BUNYAN AI — ملاحظات العرض
+# BUNYAN AI — بُنيان · Presentation Notes
 
-كلام قصير نقوله بأسلوبنا، مقسّم على أقسام التقييم الخمسة. الأرقام كلها موثّقة في
-[الوثيقة التقنية](BUNYAN-TECHNICAL-DOCUMENTATION.md)، فلا نضيف رقماً من عندنا.
+Short lines to say in our own words, one part for each of the five evaluation sections. Every number
+here is documented in the [technical documentation](BUNYAN-TECHNICAL-DOCUMENTATION.md); we do not add
+numbers of our own.
 
-ونتذكر شيئاً واحداً طول العرض: نفرّق بين ما يعمل الآن على الموقع، وما جرّبناه بنموذج Claude حقيقي،
-وما هو موجود في الكود لكنه مُطفأ.
+One thing to keep in mind for the whole talk: we always separate three things.
+
+- **What runs on the live site now.**
+- **What we tested with a real Claude model.**
+- **What is in the code but switched off.**
 
 ---
 
-## 1. الفكرة والمشكلة
+## 1. The idea and the problem
 
-> «لو عندك فكرة بسيطة، مثلاً موقع تدير فيه مخزون محلّك، تحتاج أكثر من مهارة عشان تصير تطبيق:
-> تحليل المتطلبات، والتصميم، والبرمجة، والاختبار، والتخطيط. وأغلب الطلاب والفرق الصغيرة
-> ما عندهم كل هذي المهارات مع بعض.»
+> "If you have a simple idea, say a website to manage your shop's inventory, you need several skills
+> to turn it into an app: requirements analysis, design, coding, testing and planning. Most students
+> and small teams don't have all of those at once."
 
-> «بُنيان يمشي فيك بنفس خطوات فريق برمجي صغير، لكن بخمسة وكلاء ذكاء اصطناعي. أنت تكتب فكرتك
-> بالعربي أو الإنجليزي، وتراجع المتطلبات وتوافق عليها، وبعدها يُبنى التطبيق ويُختبر ويوصلك
-> جاهز للمعاينة والتحميل.»
+> "BUNYAN takes you through the same steps a small software team would, using five AI agents. You
+> write your idea in Arabic or English, you review and approve the requirements, and then the app is
+> built, tested and handed back to you, ready to preview and download."
 
-نقول النطاق بوضوح: تطبيقات CRUD بسيطة، كيان واحد، إضافة وعرض وتعديل وحذف. ما نسوّي تطبيقات جوال
-ولا مدفوعات ولا أنظمة مؤسسية.
+Say the scope clearly: simple CRUD apps with one entity, so add, view, edit and delete. We don't build
+mobile apps, payments or enterprise systems.
 
-والمستخدمون اللي نستهدفهم: الطلاب، ورواد الأعمال، وغير التقنيين، والفرق اللي تبي نموذج أولي سريع.
-ونكون صريحين: ما سوّينا دراسة مستخدمين رسمية.
+The users we aim at are students, entrepreneurs, non-technical people and teams that want a quick
+prototype. And be honest about it: we did not run a formal user study.
 
-## 2. كيف يشتغل النظام (مع المخطط)
+## 2. How the system works (with the diagram)
 
-> «المستخدم يتعامل مع موقعنا فقط. الموقع يكلّم خادم واحد مبني بـ FastAPI، وكل زائر له هوية
-> ضيف خاصة فيه، وما يشوف مشاريع غيره.»
+> "The user only talks to our website. The website talks to one FastAPI server, every visitor gets
+> their own guest identity, and nobody can see anyone else's projects."
 
-> «أول وكيل هو محلل الأعمال: يحوّل الفكرة إلى متطلبات واضحة. المستخدم يراجعها، ولا يُبنى شيء
-> قبل موافقته.»
+> "The first agent is the Business Analyst. It turns the idea into clear requirements. The user
+> reviews them, and nothing gets built until they approve."
 
-> «بعد الموافقة يشتغل الباقون بالترتيب: المعماري يصمم الشاشات والحقول، والمطوّر يبني التطبيق
-> من قالب مُختبَر، ووكيل الجودة يفتح التطبيق في متصفح حقيقي ويسوّي ثمانية فحوص. لو فشل فحص،
-> يصلح المطوّر مرتين بالكثير، ويعاد الاختبار بعد كل تعديل حقيقي. وفي الأخير مدير المشروع يكتب
-> الخطة والمخاطر من النتائج الفعلية.»
+> "After approval, the others run in order. The Architect designs the screens and fields, the
+> Developer builds the app from a tested template, and the QA agent opens the app in a real browser
+> and runs eight checks. If a check fails, the Developer can repair the app at most twice, and QA tests
+> again after every real change. At the end, the Project Manager writes the plan and the risks from
+> the actual results."
 
-> «والنتيجة معاينة آمنة وملف ZIP، وكل هذا شغّال في صورة Docker وحدة على Railway.»
+> "What you get is a safe preview and a ZIP file. All of this runs in one Docker image on Railway."
 
-لو سألوا وين الذكاء الاصطناعي: في محلل الأعمال فقط، بنموذج Claude. الوكلاء الباقون يشتغلون بقواعد
-ثابتة، لأن التصميم والكود والاختبار لها إجابة صحيحة وحدة، فنحسبها بالكود بدل ما نخلي النموذج يخمّن.
+If they ask where the AI is: only in the Business Analyst, using Claude. The other agents follow fixed
+rules, because design, code and tests have one right answer, so we compute them in code instead of
+letting a model guess.
 
-## 3. التقنيات وليش اخترناها
+## 3. The technology and why we chose it
 
-> «استخدمنا Python وFastAPI للخادم، وReact للواجهة، وPlaywright عشان نختبر التطبيق في متصفح
-> حقيقي، وDocker وRailway للنشر، وGitHub Actions عشان كل تعديل ينفحص تلقائياً.»
+> "We used Python and FastAPI for the server, React for the website, Playwright to test the generated
+> app in a real browser, Docker and Railway to deploy, and GitHub Actions so that every change is
+> checked automatically."
 
-أهم قرار نتكلم عنه: كل وكيل يسلّم ملف JSON له شكل محدد، ولو كان فيه خطأ يُرفض ولا ينتقل للوكيل
-اللي بعده. هذا خلّى مشاكل التكامل تطلع واضحة ونقدر نصلحها.
+The most important decision to talk about: every agent hands over a JSON file with a fixed shape, and
+if something is wrong with it, it is rejected instead of being passed on to the next agent. That made
+integration problems show up clearly, so we could fix them.
 
-وأشياء غيّرناها بعد التجربة:
-- CrewAI كان ثقيل جداً (حوالي 150 حزمة)، فصرنا نستخدم مكتبة Anthropic مباشرة.
-- بدل حسابات دخول للتجربة العامة، صار فيه جلسة ضيف لكل زائر.
-- الميزانية اليومية ما كانت تكفي، فأضفنا سقف كلي 5 دولار للتجربة كلها.
+Things we changed after trying them:
 
-ونقولها بصراحة: ما قارنّا بين نماذج مختلفة، استخدمنا نموذج واحد فقط.
+- CrewAI was very heavy (about 150 packages), so we now call the Anthropic library directly.
+- Instead of login accounts for the public demo, every visitor gets a guest session.
+- A daily budget was not enough, so we added a $5 cap for the whole experiment.
 
-## 4. التحديات والنتائج
+And say it plainly: we did not compare different models; we used one model only.
 
-**التحدي الأول: إن الوكلاء الخمسة يفهمون بعض.**
+## 4. Challenges and results
 
-> «كل وكيل اشتغل لحاله وكان ممتاز، لكن لما ربطناهم طلعت مشاكل: الواجهة ترسل اسم حقل والخادم
-> يتوقع اسم ثاني، والمعماري ما فهم صياغة رسائل التحقق اللي كتبها النموذج الحقيقي. حلّيناها
-> بفرع تكامل واحد واختبارات تستخدم مخرجات Claude الحقيقية نفسها. وبعدها مرّ تطبيق مبني من
-> مخرجات حقيقية بنتيجة ثمانية من ثمانية.»
+**Challenge one: getting five agents to understand each other.**
 
-**التحدي الثاني: إن الموقع عام والذكاء الاصطناعي مدفوع.**
+> "Each agent worked well on its own, but when we connected them, problems showed up. The website
+> sent one field name and the server expected another, and the Architect couldn't read the way the
+> real model wrote its validation messages. We fixed this with one integration branch and tests that
+> use Claude's real outputs as they are. After that, an app built from real model output passed eight
+> out of eight checks."
 
-> «حطّينا حماية على أكثر من مستوى: طلب واحد فقط لكل تحليل، والزائر العادي ما يوصل للنموذج
-> المدفوع أبداً، وفيه سقف كلي للتجربة. والمصروف الفعلي كله تقريباً 1.29 دولار على خمس طلبات.»
+**Challenge two: the site is public and the AI costs money.**
 
-**أرقام نذكرها:**
-- آخر تشغيل لـ CI على `main`: 700 اختبار Python نجحت، منها 56 في متصفح حقيقي، و27 من 27 في الواجهة.
-- ثلاث أفكار (مهام بالإنجليزي، ومخزون بالعربي، وحجز مواعيد) وصلت كلها للنهاية بنتيجة 8 من 8.
-- كسرنا تطبيق عمداً، والاختبارات الحقيقية اكتشفت الخلل.
-- أول تحليل بـ Claude أخذ 96 ثانية وكلّف تقريباً 0.27 دولار.
+> "We put protection at several levels: one request per analysis, ordinary visitors can never reach
+> the paid model, and there is a cap for the whole experiment. Our real spending was about $1.29 for
+> five requests in total."
 
-**أخطاء تعلّمنا منها**، ونذكرها بثقة:
-- كان عندنا CI لونه أخضر لكنه ما يختبر شيء.
-- Safari عرض للزائر نص JSON بدل الموقع، واكتشفنا إن السبب حدّ الطلبات على الصفحة الرئيسية وأصلحناه.
+**Numbers to mention:**
 
-**وحدودنا:**
-- الموقع العام يستخدم المحلل التجريبي.
-- كيان واحد لكل تطبيق.
-- الإصلاح بالذكاء الاصطناعي موجود لكنه ما جُرّب بطلب مدفوع.
+- Latest CI run on `main`: 700 Python tests passed, 56 of them in a real browser, and 27 out of 27 for
+  the website.
+- Three ideas (tasks in English, inventory in Arabic, appointment booking) all reached the end with
+  eight out of eight.
+- We broke an app on purpose, and the real tests caught the defect.
+- The first Claude analysis took 96 seconds and cost about $0.27.
 
-## 5. الفريق
+**Mistakes we learned from**, said with confidence:
 
-> «بُنيان فريق من ست عضوات، وكل وحدة لها جزء واضح:»
+- We had a CI pipeline that showed green but didn't test anything.
+- Safari showed a visitor raw JSON instead of the site; we found the cause was the request limit on
+  the homepage and fixed it.
 
-- **Ghala Alshreef** أسست المشروع وقادته، وبنت محلل الأعمال، وربطت الوكلاء كلهم، وتولّت النشر والأمان.
-- **Naifah** بنت المعماري.
-- **Yara** بنت المطوّر وقالب التطبيقات.
-- **Sara** بنت وكيل الجودة وفحوصه الثمانية.
-- **Jood** بنت الواجهة والهوية البصرية ووكيل مدير المشروع.
-- **Alanoud** بنت أساس الخادم وواجهات الـ API.
+**And our limits:**
 
-> «واستخدمنا Claude Code كأداة برمجة، وهو مو عضو في الفريق.»
+- The public site uses the demo analyst.
+- One entity per app.
+- The AI repair exists but has not been tried with a paid request.
 
-الروابط:
+## 5. The team
+
+> "BUNYAN is a team of six, and each of us has a clear part:"
+
+- **Ghala Alshreef** founded and led the project, built the Business Analyst, connected all the
+  agents, and handled deployment and security.
+- **Naifah** built the Architect.
+- **Yara** built the Developer and the app template.
+- **Sara** built the QA agent and its eight checks.
+- **Jood** built the website, the visual identity and the Project Manager agent.
+- **Alanoud** built the server foundation and the API.
+
+> "We used Claude Code as a coding tool; it is not a member of the team."
+
+Links:
+
 - GitHub: https://github.com/lolo67fa/bunyan-ai
-- الموقع: https://bunyan-production-dfa4e72b.up.railway.app
+- Live site: https://bunyan-production-dfa4e72b.up.railway.app
 
 ---
 
-## أسئلة متوقعة
+## Questions to expect
 
-- **«الموقع يستخدم Claude فعلاً؟»**
-  - «على الموقع العام لا، حفاظاً على التكلفة. لكن جرّبناه في خمس تشغيلات مدفوعة، وواحد منها كمّل المسار كامل بثمانية من ثمانية.»
-- **«ليش ما كل الوكلاء يستخدمون ذكاء اصطناعي؟»**
-  - «لأن اللي له إجابة وحدة صحيحة نحسبه بالكود، فيكون أدق وأرخص وما يخمّن.»
-- **«وش يصير لو فشل الاختبار؟»**
-  - «يصلح المطوّر مرتين بالكثير ونختبر بعد كل تعديل، والفشل يبقى ظاهر في التقرير.»
-- **«زائر يقدر يشوف مشروع زائر ثاني؟»**
-  - «لا، يطلع له 404، وهذا مختبر.»
+- **"Does the site really use Claude?"**
+  - "Not on the public site, to keep costs under control. But we tested it in five paid runs, and one
+    of them went through the whole pipeline with eight out of eight."
+- **"Why don't all the agents use AI?"**
+  - "Anything with one right answer we compute in code, so it is more accurate, cheaper and never
+    guesses."
+- **"What happens if a test fails?"**
+  - "The Developer repairs at most twice and we test after every change, and the failure stays
+    visible in the report."
+- **"Can one visitor see another visitor's project?"**
+  - "No, they get a 404, and that is tested."

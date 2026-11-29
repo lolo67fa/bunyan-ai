@@ -9,7 +9,7 @@
 | **Repository** | https://github.com/lolo67fa/bunyan-ai |
 | **Live demo** | https://bunyan-production-dfa4e72b.up.railway.app |
 | **Baseline** | `main` @ [`03ea778`](https://github.com/lolo67fa/bunyan-ai/commit/03ea778) (November 21, 2026) |
-| **Companion documents** | [Technical documentation](BUNYAN-TECHNICAL-DOCUMENTATION.md) · [Submission summary](BUNYAN-SUBMISSION-SUMMARY.md) · [Presentation notes (Arabic)](BUNYAN-PRESENTATION-NOTES.md) |
+| **Companion documents** | [Technical documentation](BUNYAN-TECHNICAL-DOCUMENTATION.md) · [Submission summary](BUNYAN-SUBMISSION-SUMMARY.md) · [Presentation notes](BUNYAN-PRESENTATION-NOTES.md) |
 
 **How to read this document.** Every capability is labelled with its real state:
 

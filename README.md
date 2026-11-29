@@ -31,7 +31,7 @@
 > [Product requirements (PRD)](docs/BUNYAN-PRD.md) ·
 > [Technical documentation](docs/BUNYAN-TECHNICAL-DOCUMENTATION.md) (architecture, AI workflow,
 > decisions, challenges, experiments, contributions) ·
-> [Presentation notes in Arabic](docs/BUNYAN-PRESENTATION-NOTES.md) ([PDF](docs/BUNYAN-PRESENTATION-NOTES.pdf)) ·
+> [Presentation notes](docs/BUNYAN-PRESENTATION-NOTES.md) ([PDF](docs/BUNYAN-PRESENTATION-NOTES.pdf)) ·
 > Diagrams: [architecture](docs/diagrams/bunyan-architecture.svg), [AI workflow](docs/diagrams/bunyan-ai-workflow.svg)
 > (editable Mermaid sources next to them).
 
@@ -640,7 +640,7 @@ Results will be recorded with the actual values measured during Week 4 evaluatio
 - [Submission summary: the five evaluation sections in one document](docs/BUNYAN-SUBMISSION-SUMMARY.md) ([PDF](docs/BUNYAN-SUBMISSION-SUMMARY.pdf))
 - [Product Requirements Document (PRD)](docs/BUNYAN-PRD.md)
 - [Technical documentation: architecture, AI workflow, decisions, challenges, experiments, contributions](docs/BUNYAN-TECHNICAL-DOCUMENTATION.md)
-- [Presentation notes for the team (Arabic)](docs/BUNYAN-PRESENTATION-NOTES.md) ([PDF](docs/BUNYAN-PRESENTATION-NOTES.pdf))
+- [Presentation notes for the team](docs/BUNYAN-PRESENTATION-NOTES.md) ([PDF](docs/BUNYAN-PRESENTATION-NOTES.pdf))
 - Diagrams: [architecture](docs/diagrams/bunyan-architecture.mmd), [AI workflow](docs/diagrams/bunyan-ai-workflow.mmd) (Mermaid sources, with SVG exports)
 - [Submission package](docs/SUBMISSION.md)
 - [Arabic user guide](docs/user-guide-ar.md)
