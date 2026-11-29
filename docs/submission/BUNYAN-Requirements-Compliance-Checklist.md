@@ -68,7 +68,7 @@ Abbreviations: **PRD** = [BUNYAN-PRD.md](../BUNYAN-PRD.md) ([PDF](BUNYAN-PRD.pdf
 |---|---|---|
 | All six members with verified contributions | TD §8 (PRs, commits, `git blame`); Slide 17; [contribution audit](../ghala-contribution-audit.md) | ✅ |
 | Shared work and changes of responsibility | TD §8 "Changes of responsibility" | ✅ |
-| Claude Code described as a tool, not a member | TD §8; Slide 17 | ✅ |
+| Claude Code described as a tool, not a member | TD §8; speaker notes for slide 17 and "Who did what?" | ✅ |
 | GitHub link | https://github.com/lolo67fa/bunyan-ai (PRD header, Slide 18) | ✅ |
 | Live platform link | https://bunyan-production-dfa4e72b.up.railway.app (PRD header, Slide 18) | ✅ |
 | README with installation and execution instructions | [README.md](../../README.md) "Getting Started" (Docker, development, environment variables, tests) | ✅ |
