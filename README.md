@@ -28,7 +28,7 @@
 > **Project documentation for evaluation:**
 > [Submission summary](docs/BUNYAN-SUBMISSION-SUMMARY.md) (all five sections, compliance checklist,
 > [PDF](docs/BUNYAN-SUBMISSION-SUMMARY.pdf)) ·
-> [Product requirements (PRD)](docs/BUNYAN-PRD.md) ·
+> [Product requirements (PRD)](docs/BUNYAN-PRD.md) ([PDF](docs/BUNYAN-PRD.pdf)) ·
 > [Technical documentation](docs/BUNYAN-TECHNICAL-DOCUMENTATION.md) (architecture, AI workflow,
 > decisions, challenges, experiments, contributions) ·
 > [Presentation notes](docs/BUNYAN-PRESENTATION-NOTES.md) ([PDF](docs/BUNYAN-PRESENTATION-NOTES.pdf)) ·
@@ -638,7 +638,7 @@ Results will be recorded with the actual values measured during Week 4 evaluatio
 ## Additional Documentation
 
 - [Submission summary: the five evaluation sections in one document](docs/BUNYAN-SUBMISSION-SUMMARY.md) ([PDF](docs/BUNYAN-SUBMISSION-SUMMARY.pdf))
-- [Product Requirements Document (PRD)](docs/BUNYAN-PRD.md)
+- [Product Requirements Document (PRD)](docs/BUNYAN-PRD.md) ([PDF](docs/BUNYAN-PRD.pdf))
 - [Technical documentation: architecture, AI workflow, decisions, challenges, experiments, contributions](docs/BUNYAN-TECHNICAL-DOCUMENTATION.md)
 - [Presentation notes for the team](docs/BUNYAN-PRESENTATION-NOTES.md) ([PDF](docs/BUNYAN-PRESENTATION-NOTES.pdf))
 - Diagrams: [architecture](docs/diagrams/bunyan-architecture.mmd), [AI workflow](docs/diagrams/bunyan-ai-workflow.mmd) (Mermaid sources, with SVG exports)
