@@ -44,7 +44,7 @@ jobs:
 
       - name: Run artifact, preview and download tests
         run: |
-          python -m pytest tests/test_artifacts_api.py tests/test_cors.py -v
+          python -m pytest tests/test_artifacts_api.py tests/test_cors.py tests/test_preview_delivery.py -v
 
       - name: Test Developer Agent
         run: python tests/smoke_test.py
@@ -63,6 +63,18 @@ jobs:
       - name: Run QA agent tests and real QA on generated apps
         run: |
           python -m pytest backend/agents/qa_tester/tests tests/test_qa_pipeline.py -v -rs
+
+      - name: Preview as a guest sees it (real Chromium, sandboxed frame, tab, phone, ZIP)
+        run: |
+          python -m pytest tests/test_preview_browser.py -v -rs
+
+      - name: Keep the preview screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-render-evidence
+          path: tests/e2e/reports/preview-render
+          if-no-files-found: ignore
 
       - name: Test and build the React frontend
         working-directory: frontend
