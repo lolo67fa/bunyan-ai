@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { hasGeneratedApp } from '../src/constants/stages.js';
 import { projectStage } from '../src/lib/labels.js';
 import { MSG } from '../src/lib/messages.js';
-import { qaSummary, repairCount } from '../src/lib/qa.js';
+import { previewStatus, qaSummary, repairCount } from '../src/lib/qa.js';
 
 const files = (...names) => names.map((name) => ({ name, available: true }));
 const APP = ['requirements.json', 'architecture.json', 'index.html', 'style.css', 'app.js'];
@@ -19,7 +19,7 @@ test('passed QA uses qa.status, and skipped checks are named, never counted as p
   const p = {
     status: 'completed',
     metrics: metrics(7, 8, { checks_failed: 0, checks_skipped: 1 }),
-    qa: { status: 'passed', failed_checks: [], skipped_checks: ['QA-08'] },
+    qa: { status: 'passed', failed_checks: [], skipped_checks: ['QA-08'], preview: { status: 'verified', problems: [] } },
   };
   const qa = qaSummary(p);
   assert.equal(qa.ok, true);
@@ -111,4 +111,33 @@ test('repair history marks AI repairs and rejected proposals', async () => {
   ] } });
   assert.equal(r.rows[1].result, 'غيّر المطوّر (ذكاء اصطناعي): app.js');
   assert.equal(r.rows[3].result, 'رُفض اقتراح الإصلاح ولم يُطبَّق');
+});
+
+// The blank live preview passed all 8 functional checks: 8/8 alone must not read as "ready".
+const passed8 = (preview) => ({ status: 'completed', metrics: metrics(8, 8), qa: { status: 'passed', failed_checks: [], skipped_checks: [], ...(preview ? { preview } : {}) } });
+
+test('8/8 with a failed preview is a failure, with the reason', () => {
+  const qa = qaSummary(passed8({ status: 'failed', problems: ['title_visible: app title is ""'] }));
+  assert.equal(qa.ok, false);
+  assert.equal(qa.tone, 'failed');
+  assert.match(qa.text, /اجتاز 8 من 8/);
+  assert.match(qa.text, /فشل عرض المعاينة/);
+  assert.match(qa.note, /المعاينة لم تُظهر التطبيق/);
+});
+
+test('8/8 without a preview check is not verified', () => {
+  for (const preview of [undefined, { status: 'unavailable', problems: [] }]) {
+    const qa = qaSummary(passed8(preview));
+    assert.equal(qa.ok, false);
+    assert.equal(qa.tone, 'waiting');
+    assert.match(qa.text, /لم يُتحقق من المعاينة/);
+  }
+  assert.equal(previewStatus(passed8(undefined)), 'not_checked');
+});
+
+test('8/8 with a verified preview is ready', () => {
+  const qa = qaSummary(passed8({ status: 'verified', problems: [] }));
+  assert.equal(qa.ok, true);
+  assert.equal(qa.tone, 'done');
+  assert.equal(qa.note, null);
 });

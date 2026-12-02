@@ -1,7 +1,7 @@
 import { Notice, StatusText } from '../components/ui.jsx';
 import { checkLabels, formatDuration } from '../lib/labels.js';
 import { MSG } from '../lib/messages.js';
-import { QA_NOTES, repairCount, repairSteps } from '../lib/qa.js';
+import { QA_NOTES, previewStatus, repairCount, repairSteps } from '../lib/qa.js';
 import { useArtifact } from './useArtifact.js';
 
 const RESULT = {
@@ -10,6 +10,31 @@ const RESULT = {
   skipped: ['تخطى', 'neutral'],
   not_run: ['لم يعمل', 'neutral'],
 };
+
+// The preview rendering check, reported next to the 8 functional checks (never folded into them).
+const PREVIEW_RESULT = {
+  verified: ['تم التحقق: ظهر التطبيق وعمل في المعاينة', 'done'],
+  failed: ['فشل: لم يظهر التطبيق بشكل صحيح في المعاينة', 'failed'],
+  unavailable: ['تعذّر التحقق', 'waiting'],
+  not_checked: ['لم يُتحقق منه لهذا المشروع', 'neutral'],
+};
+
+function PreviewCheck({ project }) {
+  const status = previewStatus(project);
+  const [label, tone] = PREVIEW_RESULT[status];
+  const problems = project.qa?.preview?.problems ?? [];
+  return (
+    <div data-testid="preview-check" data-preview={status}>
+      <span className="small strong">عرض المعاينة: </span>
+      <StatusText tone={tone}>{label}</StatusText>
+      {status !== 'verified' && problems.length > 0 && (
+        <ul className="small mono ltr" style={{ margin: 'var(--bn-s1) 0 0' }}>
+          {problems.map((p) => <li key={p}>{p}</li>)}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 /** "الاختبار": Sara's test_report.json (contract 0.1.0-proposal). */
 export default function TestsView({ project }) {
@@ -45,6 +70,8 @@ export default function TestsView({ project }) {
           {r.run?.duration_ms ? ` · ${formatDuration(r.run.duration_ms)}` : ''} · Playwright
         </span>
       </div>
+
+      {status !== 'not_run' && <PreviewCheck project={project} />}
 
       {repairs > 0 && status === 'passed' && (
         <Notice testId="repair-note">

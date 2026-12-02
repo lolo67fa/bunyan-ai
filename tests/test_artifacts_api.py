@@ -6,6 +6,7 @@ Storage points at a temporary folder (conftest.py). No LLM, network or Node.js.
 
 import io
 import json
+import re
 import os
 import uuid
 import zipfile
@@ -127,12 +128,19 @@ def test_preview_without_slash_redirects_to_canonical_path(client, pid):
 
 
 def test_preview_serves_the_generated_html(client, pid):
+    """The generated page, with its own style.css and app.js placed inside it.
+
+    The sandboxed preview cannot rely on a second request carrying the guest cookie
+    (tests/test_preview_delivery.py), so the one document holds everything it needs.
+    """
     response = client.get(f"/projects/{pid}/preview/")
+    normal = lambda name: on_disk(pid, f"app/{name}").decode("utf-8").replace("\r\n", "\n")
 
     assert response.status_code == 200
     assert response.headers["content-type"] == "text/html; charset=utf-8"
-    assert response.content == on_disk(pid, "app/index.html")
-    assert 'href="style.css"' in response.text and 'src="app.js"' in response.text
+    assert 'href="style.css"' not in response.text and 'src="app.js"' not in response.text
+    assert f"<style>{normal('style.css')}</style>" in response.text
+    assert f"<script>{normal('app.js')}</script>" in response.text
     assert 'data-testid="btn-add"' in response.text
 
 
@@ -151,7 +159,8 @@ def test_css_and_js_linked_by_the_html_load_from_the_preview_path(client, pid):
     assert "__BUNYAN_CONFIG__" not in js.text
     assert '"key":"bunyan_task"' in js.text
 
-    assert client.get(base + "index.html").content == on_disk(pid, "app/index.html")
+    # index.html by name is the same complete preview page (a reload of the frame).
+    assert client.get(base + "index.html").content == client.get(base).content
 
 
 def test_preview_files_carry_the_sandbox_policy(client, pid):
@@ -160,7 +169,10 @@ def test_preview_files_carry_the_sandbox_policy(client, pid):
         policy = headers["content-security-policy"]
         assert "default-src 'none'" in policy  # no requests to this API or anywhere else
         # Its own origin, written out ('self' differs between browsers in a sandboxed document).
-        assert "script-src http://testserver;" in policy and "'unsafe-inline'" not in policy
+        # The page itself also allows its one inline script and style, by hash only.
+        expected = r"script-src http://testserver( 'sha256-[A-Za-z0-9+/=]+')?;"
+        assert re.search(expected, policy) and "'unsafe-inline'" not in policy
+        assert ("'sha256-" in policy) == (path == "")
         assert policy.startswith("sandbox allow-scripts allow-forms") and "allow-same-origin" not in policy
         assert headers["x-content-type-options"] == "nosniff"
         assert headers["cache-control"] == "no-store"
