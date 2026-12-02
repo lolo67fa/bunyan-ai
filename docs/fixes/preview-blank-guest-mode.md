@@ -94,7 +94,7 @@ needs the functional checks **and** a verified preview:
 | | Before the fix | After the fix |
 |---|---|---|
 | Guest preview in the sandboxed frame | ![before](img/preview-guest-before.png) | ![after](img/preview-guest-after.png) |
-| CI, tests only (run 46925883960, commit 3d12afa) | 6 Python and 7 browser tests **failed** (see below) | see the PR's CI |
+| CI | Tests only, commit `3d12afa` (run 46925883960): 6 Python and 7 browser tests **failed** | With the fix, commit `ef0126b` (run 46930130767): **every step passed**, 16/16 preview tests, real QA 3/3 apps with a verified preview, frontend 30/30 |
 
 The browser test's own words before the fix:
 
