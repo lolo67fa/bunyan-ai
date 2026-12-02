@@ -76,11 +76,13 @@ def server(tmp_path_factory):
     proc.wait(timeout=10)
 
 
-def render(base, mode, viewport, idea=BOOKING_AR, file_url=None, label=""):
+def render(base, mode, viewport, idea=BOOKING_AR, file_url=None, label="", requirements=None):
     out = EVIDENCE / (label or f"{mode}-{viewport}")
     env = {**os.environ, "BASE_URL": base, "IDEA": idea, "MODE": mode, "VIEWPORT": viewport, "OUT": str(out)}
     if file_url:
         env["FILE_URL"] = file_url
+    if requirements:
+        env["REQUIREMENTS_JSON"] = str(requirements)
     done = subprocess.run(["node", str(SCRIPT)], cwd=E2E, env=env, capture_output=True, text=True,
                           encoding="utf-8", errors="replace", timeout=240)
     lines = [ln for ln in done.stdout.splitlines() if ln.startswith("{")]
@@ -115,4 +117,5 @@ def test_downloaded_zip_opens_as_the_same_working_app(server, tmp_path):
         time.sleep(0.2)
     archive = zipfile.ZipFile(io.BytesIO(browser.get(f"/projects/{pid}/download").content))
     archive.extractall(tmp_path)
-    render(server, "file", "desktop", file_url=(tmp_path / "app" / "index.html").as_uri(), label="zip-standalone")
+    render(server, "file", "desktop", file_url=(tmp_path / "app" / "index.html").as_uri(), label="zip-standalone",
+           requirements=tmp_path / "requirements.json")

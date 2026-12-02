@@ -61,6 +61,8 @@ def check_preview(app_dir: Path, workdir: Path, timeout: int = 180) -> Dict[str,
         env = {"PATH": os.environ.get("PATH", ""), "MODE": "document", "DOC_HTML": str(page),
                "DOC_POLICY": artifacts.preview_policy("ORIGIN", document), "OUT": str(evidence),
                "VIEWPORT": "desktop"}
+        if (workdir / "requirements.json").is_file():
+            env["REQUIREMENTS_JSON"] = str(workdir / "requirements.json")  # the same valid values as QA
         for key in ("PLAYWRIGHT_BROWSERS_PATH", "HOME", "USERPROFILE", "LOCALAPPDATA", "SYSTEMROOT", "TEMP", "TMP"):
             value = os.environ.get(key)
             if value:

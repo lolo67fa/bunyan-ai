@@ -20,6 +20,7 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 
@@ -30,6 +31,9 @@ const VIEWPORT = process.env.VIEWPORT ?? 'desktop';
 const OUT = process.env.OUT ?? 'preview-render';
 const PROJECT_ID = process.env.PROJECT_ID; // reuse a project created by an earlier run
 const FILE_URL = process.env.FILE_URL;
+// requirements.json of the app, for valid form values (document and file modes; the API otherwise).
+let requirements = process.env.REQUIREMENTS_JSON ? JSON.parse(readFileSync(process.env.REQUIREMENTS_JSON, 'utf8')) : null;
+const { buildPlan, recordValues } = createRequire(import.meta.url)('../lib/requirements.js');
 const SANDBOX = 'allow-scripts allow-forms allow-same-origin'; // PreviewView.jsx
 const SIZES = { desktop: { width: 1280, height: 900 }, mobile: { width: 390, height: 844 } };
 
@@ -97,6 +101,7 @@ try {
       return pid;
     }, IDEA);
     result.project_id = id;
+    requirements ??= await page.evaluate(async (pid) => (await fetch(`/projects/${pid}`).then((r) => r.json())).requirements, id);
     const src = `/projects/${id}/preview/`;
     if (MODE === 'tab') {
       await page.goto(BASE + src);
@@ -154,23 +159,38 @@ try {
   await app.getByTestId('btn-save').click();
   check('validation_message_visible', await app.locator('#record-form .error:not([hidden])').first().isVisible().catch(() => false),
     'saving an empty form showed no visible error');
-  const controls = app.locator('#record-form input, #record-form select, #record-form textarea');
-  for (let i = 0; i < await controls.count(); i++) {
-    const c = controls.nth(i);
-    const tag = await c.evaluate((e) => e.tagName.toLowerCase());
-    const type = (await c.getAttribute('type')) ?? 'text';
-    if (tag === 'select') {
-      const values = await c.locator('option').evaluateAll((os) => os.map((o) => o.value).filter(Boolean));
-      if (values.length) await c.selectOption(values[0]);
-    } else if (type === 'checkbox') await c.check();
-    else if (type === 'date') await c.fill('2026-12-20');
-    else if (type === 'time') await c.fill('10:30');
-    else if (type === 'datetime-local') await c.fill('2026-12-20T10:30');
-    else if (type === 'number') await c.fill(String(Number((await c.getAttribute('min')) ?? 1) || 1));
-    else if (type === 'email') await c.fill('test@example.com');
-    else if (type === 'tel') await c.fill('0501234567');
-    else if (type === 'url') await c.fill('https://example.com');
-    else await c.fill(tag === 'textarea' ? 'ملاحظة تجريبية' : 'سارة أحمد');
+  if (requirements?.entities?.length === 1) {
+    // The same valid values the 8 functional checks use (tests/e2e/lib/requirements.js).
+    const values = recordValues(buildPlan(requirements.entities[0]), 'Preview 1');
+    result.filled_from = 'requirements';
+    for (const [name, value] of Object.entries(values)) {
+      const input = app.getByTestId(`input-${name}`);
+      const tag = await input.evaluate((e) => e.tagName.toLowerCase());
+      const type = (await input.getAttribute('type')) || '';
+      if (tag === 'select') await input.selectOption(String(value));
+      else if (type === 'checkbox') await input.setChecked(Boolean(value));
+      else await input.fill(String(value));
+    }
+  } else {
+    result.filled_from = 'form'; // no requirements.json: plausible values by input type
+    const controls = app.locator('#record-form input, #record-form select, #record-form textarea');
+    for (let i = 0; i < await controls.count(); i++) {
+      const c = controls.nth(i);
+      const tag = await c.evaluate((e) => e.tagName.toLowerCase());
+      const type = (await c.getAttribute('type')) ?? 'text';
+      if (tag === 'select') {
+        const values = await c.locator('option').evaluateAll((os) => os.map((o) => o.value).filter(Boolean));
+        if (values.length) await c.selectOption(values[0]);
+      } else if (type === 'checkbox') await c.check();
+      else if (type === 'date') await c.fill('2026-12-20');
+      else if (type === 'time') await c.fill('10:30');
+      else if (type === 'datetime-local') await c.fill('2026-12-20T10:30');
+      else if (type === 'number') await c.fill(String(Number((await c.getAttribute('min')) ?? 1) || 1));
+      else if (type === 'email') await c.fill('test@example.com');
+      else if (type === 'tel') await c.fill('0501234567');
+      else if (type === 'url') await c.fill('https://example.com');
+      else await c.fill(tag === 'textarea' ? 'ملاحظة تجريبية' : 'سارة أحمد');
+    }
   }
   await app.getByTestId('btn-save').click();
   const rows = app.getByTestId('record-row');
