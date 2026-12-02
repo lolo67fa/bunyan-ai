@@ -24,6 +24,23 @@
 > Submission package: [docs/SUBMISSION.md](docs/SUBMISSION.md) (what is live, what is only in branches,
 > real-LLM evidence, test results, limitations, team contributions, rollback). Arabic user guide:
 > [docs/user-guide-ar.md](docs/user-guide-ar.md). Deployment and security: [DEPLOY.md](DEPLOY.md).
+>
+> **Project documentation for evaluation:**
+> [Submission summary](docs/BUNYAN-SUBMISSION-SUMMARY.md) (all five sections, compliance checklist,
+> [PDF](docs/BUNYAN-SUBMISSION-SUMMARY.pdf)) ·
+> [Product requirements (PRD)](docs/BUNYAN-PRD.md) ([PDF](docs/BUNYAN-PRD.pdf)) ·
+> [Technical documentation](docs/BUNYAN-TECHNICAL-DOCUMENTATION.md) (architecture, AI workflow,
+> decisions, challenges, experiments, contributions) ·
+> [Presentation notes](docs/BUNYAN-PRESENTATION-NOTES.md) ([PDF](docs/BUNYAN-PRESENTATION-NOTES.pdf)) ·
+> Diagrams: [architecture](docs/diagrams/bunyan-architecture.svg), [AI workflow](docs/diagrams/bunyan-ai-workflow.svg)
+> (editable Mermaid sources next to them).
+>
+> **Final submission package:** [docs/submission/](docs/submission/) — presentation (16:9
+> [PDF](docs/submission/BUNYAN-Final-Presentation.pdf), [PPTX](docs/submission/BUNYAN-Final-Presentation.pptx)),
+> [speaker notes](docs/submission/BUNYAN-Speaker-Notes.pdf), [PRD](docs/submission/BUNYAN-PRD.pdf),
+> [technical documentation](docs/submission/BUNYAN-Technical-Documentation.pdf),
+> [submission summary](docs/submission/BUNYAN-Submission-Summary.pdf), diagrams, and the
+> [requirements compliance checklist](docs/submission/BUNYAN-Requirements-Compliance-Checklist.md).
 
 ---
 
@@ -55,7 +72,7 @@
 | Area | State |
 |---|---|
 | Five agents + orchestrator | Implemented: Business Analyst → user approval → Architect → Developer → QA (real Playwright, Chromium) → Project Manager → preview and ZIP. |
-| Business Analyst | Two modes. `mock`: deterministic, recognises only the predefined example ideas (task manager, inventory, appointments/bookings…). `llm`: Claude (`claude-opus-5-5`) through the Anthropic SDK, verified with real paid runs (see [docs/SUBMISSION.md](docs/SUBMISSION.md#real-llm-evidence)). The public demo runs `mock`. |
+| Business Analyst | Two modes. `mock`: deterministic, recognises only the predefined example ideas (task manager, inventory, appointments/bookings…). `llm`: Claude (`claude-opus-5-5`) through the Anthropic SDK, verified with real paid runs (see [docs/SUBMISSION.md](docs/SUBMISSION.md#6-real-llm-evidence)). The public demo runs `mock`. |
 | Architect, Developer, QA, Project Manager | Deterministic (no LLM): rules, a fixed CRUD template and a fixed 8-check Playwright suite. The PM runs in `mode="rules"`. |
 | Automatic repair loop (QA → Developer) | **Live: deterministic, at most 2 repairs** (`BUNYAN_REPAIR=restore`): the Developer restores generated files that differ from the approved contracts and QA re-tests in real Chromium; a repair that changes nothing is not re-tested or claimed. History in `repair_history.json`. **Experimental, off:** an AI repair strategy (`BUNYAN_REPAIR=llm`) that proposes validated, targeted edits for logic defects, only for authorised testers; tested offline and in real Chromium with a stand-in model, not yet with a paid call. See [docs/AI-RELEASE-PLAN.md](docs/AI-RELEASE-PLAN.md). |
 | Protected real Business Analyst | Implemented, **off in production**: `BUNYAN_LLM_ACCESS=codes` keeps guests on mock; an access code unlocks Claude for one session, with per-code, site-wide, concurrency and daily limits, and a **cumulative experiment budget** (`BUNYAN_TOTAL_LLM_BUDGET_USD`, never reset, fail closed), all checked before each request. Settings and staged release awaiting approval: [docs/AI-RELEASE-PLAN.md](docs/AI-RELEASE-PLAN.md). |
@@ -495,13 +512,17 @@ merges, deployments and paid model calls, and verified the results. Those commit
 
 ```bash
 git clone https://github.com/lolo67fa/bunyan-ai.git && cd bunyan-ai
-cp deploy.env.example deploy.env          # BUNYAN_AUTH=guest and BA_MODE=mock work without any key
-# set BUNYAN_SESSION_SECRET in deploy.env to a long random value, e.g. from: openssl rand -hex 32
+cp deploy.env.example deploy.env
+# In deploy.env set (the example defaults to BUNYAN_AUTH=required, which needs tester logins):
+#   BUNYAN_AUTH=guest                      # anonymous guest sessions, like the live demo
+#   BUNYAN_SESSION_SECRET=<32+ random characters, e.g. from: openssl rand -hex 32>
+#   BUNYAN_COOKIE_SECURE=false             # only for plain http://localhost
+# Keep BA_MODE=mock: guest mode refuses to start with the paid analyst. No API key is needed.
 docker compose up --build -d              # then open http://localhost:8080
 ```
 
-For plain `http://localhost` also set `BUNYAN_COOKIE_SECURE=false` in `deploy.env`. Details, security
-controls and Railway: [DEPLOY.md](DEPLOY.md).
+Details, security controls and Railway: [DEPLOY.md](DEPLOY.md). Never commit `deploy.env` or `.env`;
+only the `*.example` files with empty or safe values are in Git.
 
 **For development (Python 3.11, Node.js 22):**
 
@@ -627,6 +648,12 @@ Results will be recorded with the actual values measured during Week 4 evaluatio
 
 ## Additional Documentation
 
+- [Final submission package: slides, speaker notes, PDFs, diagrams, compliance checklist](docs/submission/)
+- [Submission summary: the five evaluation sections in one document](docs/BUNYAN-SUBMISSION-SUMMARY.md) ([PDF](docs/BUNYAN-SUBMISSION-SUMMARY.pdf))
+- [Product Requirements Document (PRD)](docs/BUNYAN-PRD.md) ([PDF](docs/BUNYAN-PRD.pdf))
+- [Technical documentation: architecture, AI workflow, decisions, challenges, experiments, contributions](docs/BUNYAN-TECHNICAL-DOCUMENTATION.md) ([PDF](docs/submission/BUNYAN-Technical-Documentation.pdf))
+- [Presentation notes for the team](docs/BUNYAN-PRESENTATION-NOTES.md) ([PDF](docs/BUNYAN-PRESENTATION-NOTES.pdf))
+- Diagrams: [architecture](docs/diagrams/bunyan-architecture.mmd), [AI workflow](docs/diagrams/bunyan-ai-workflow.mmd) (Mermaid sources, with SVG exports)
 - [Submission package](docs/SUBMISSION.md)
 - [Arabic user guide](docs/user-guide-ar.md)
 - [Deployment and security](DEPLOY.md)
