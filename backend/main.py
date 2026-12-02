@@ -37,32 +37,21 @@ STATUS_FOR_VERDICT = {
 # Statuses in which the generation pipeline is working on a project.
 PIPELINE_STATES = ("designing", "developing", "testing", "documenting")
 
-# Sent with every generated file. The generated app is untrusted code served
-# from the backend's own origin, so the preview may only load its own files:
-# no inline scripts, no requests to this API or to any other host.
-# "sandbox" gives the preview an opaque origin even when opened in its own tab: it
-# cannot read this site's storage or cookies, script the page around it, or call the
-# API as the logged-in user. The app then keeps its records in memory.
+# Sent with every generated file (the policy itself: artifacts.preview_policy).
 PREVIEW_HEADERS = {
-    "Content-Security-Policy": (
-        "sandbox allow-scripts allow-forms allow-modals; "
-        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-        "base-uri 'none'; form-action 'none'"
-    ),
     "X-Content-Type-Options": "nosniff",
     "Cache-Control": "no-store",
 }
 
-def preview_headers(request):
-    """PREVIEW_HEADERS with this server's origin written out instead of 'self'.
+def preview_headers(request, document=None):
+    """The preview's headers, with this server's origin written into its policy.
 
     In a sandboxed (opaque-origin) document, browsers differ on what 'self' matches;
-    the explicit origin lets the app load its own style.css and app.js everywhere.
+    the explicit origin lets the app load its own files everywhere. For the combined
+    preview document, the hashes of its one inline style and one inline script are added.
     """
     origin = f"{request.url.scheme}://{request.url.netloc}"
-    headers = dict(PREVIEW_HEADERS)
-    headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace("'self'", origin)
-    return headers
+    return {"Content-Security-Policy": artifacts.preview_policy(origin, document), **PREVIEW_HEADERS}
 
 
 # Makes "check the status, then start the pipeline" one step, so two approvals
@@ -668,8 +657,18 @@ def preview_app(request: Request, project_id: uuid.UUID, user=Depends(current_us
 
 @app.get("/projects/{project_id}/preview/{filename}")
 def preview_app_file(request: Request, project_id: uuid.UUID, filename: str, user=Depends(current_user)):
-    """A file of the generated application: index.html, style.css or app.js."""
+    """A file of the generated application: index.html, style.css or app.js.
+
+    index.html comes with style.css and app.js inside it (artifacts.build_preview_document):
+    the sandboxed preview's own requests carry no guest cookie, so it must need none.
+    The separate files stay available, as generated, for the ZIP and the artifacts list.
+    """
     project = get_existing_project(project_id, user)
+    if filename == "index.html":
+        document = artifacts.preview_document(project["project_id"])
+        if document is not None:
+            return Response(document.html.encode("utf-8"), media_type="text/html; charset=utf-8",
+                            headers=preview_headers(request, document))
     path = artifacts.preview_file(project["project_id"], filename)
     if path is None:
         raise HTTPException(status_code=404, detail="Preview file not found")

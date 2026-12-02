@@ -464,7 +464,7 @@ def test_default_runner_is_the_real_qa_tester(tmp_path, monkeypatch, qa_on):
     assert pipeline.run_qa is runner and len(runner.calls) == 1
     assert project["qa"]["status"] == "passed"
     from backend.agents.qa_tester.runner import run_qa
-    assert pipeline.run_pipeline.__kwdefaults__ == {"qa_runner": None, "repair": None}
+    assert pipeline.run_pipeline.__kwdefaults__ == {"qa_runner": None, "repair": None, "preview_checker": None}
     assert run_qa.__module__ == "backend.agents.qa_tester.runner"
 
 
@@ -652,10 +652,17 @@ def test_real_qa_through_the_api(client, real_qa, isolated_data_dir, idea, entit
     text = json.dumps(report)
     assert str(isolated_data_dir) not in text and str(REPO) not in text and "../" not in text
 
+    # Beside the 8 functional checks: the preview, rendered as the user's browser gets it.
+    assert project["qa"]["preview"] == {"status": "verified", "problems": []}
+    preview = client.get(f"/projects/{pid}/artifacts/preview_check.json").json()
+    assert preview["status"] == "verified" and preview["console_errors"] == [] and preview["failed_requests"] == []
+    assert all(v == "passed" for v in preview["checks"].values()) and "created_record_visible" in preview["checks"]
+
+    with_preview = sorted(ALL_FILES + ["preview_check.json"])
     archive = zipfile.ZipFile(io.BytesIO(client.get(f"/projects/{pid}/download").content))
-    assert sorted(archive.namelist()) == ALL_FILES
+    assert sorted(archive.namelist()) == with_preview
     assert json.loads(archive.read("test_report.json")) == report
-    assert files_in(isolated_data_dir / pid) == ALL_FILES
+    assert files_in(isolated_data_dir / pid) == with_preview  # screenshots are kept only for a failure
 
 
 @needs_playwright

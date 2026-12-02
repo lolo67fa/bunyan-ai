@@ -5,6 +5,10 @@
 //   - "iframe": inside a frame with the same sandbox attribute as frontend/src/project/PreviewView.jsx
 //   - "tab":    on its own, as "open in a new tab" does
 //   - "file":   FILE_URL, the index.html of the downloaded ZIP, opened from disk
+//   - "document": DOC_HTML, a preview page the pipeline built, served with DOC_POLICY (its CSP,
+//               "ORIGIN" standing for this server) in the same sandboxed frame; every other
+//               request is refused, as a sandboxed preview's cookieless requests are
+//               (backend/orchestrator/preview_check.py)
 // and checks what a person can see and do, in Chromium, at desktop or phone width.
 // Prints one JSON result line and exits 1 when a check fails.
 //
@@ -14,7 +18,8 @@
 // The 8 functional QA checks serve the app from tests/e2e/lib/serve.js. That server has no
 // owner check and no sandbox, so it can never see a preview that fails to load its files.
 
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 
@@ -39,17 +44,40 @@ const check = (name, ok, detail) => {
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: SIZES[VIEWPORT], isMobile: VIEWPORT === 'mobile', hasTouch: VIEWPORT === 'mobile' });
 const page = await context.newPage();
-page.on('console', (m) => { if (m.type() === 'error') result.console.push(m.text()); });
+// The browser asks for /favicon.ico on its own when the preview is a tab; that is not the app.
+page.on('console', (m) => { if (m.type() === 'error' && !(m.location()?.url ?? '').endsWith('/favicon.ico')) result.console.push(m.text()); });
 page.on('pageerror', (e) => result.console.push(`pageerror: ${e.message}`));
 page.on('requestfailed', (r) => result.failedRequests.push(`${r.url()} ${r.failure()?.errorText}`));
-page.on('response', (r) => { if (r.url().includes('/preview/') && r.status() >= 400) result.failedRequests.push(`${r.url()} ${r.status()}`); });
+page.on('response', (r) => {
+  if (/\/(preview|app)\//.test(r.url()) && r.status() >= 400) result.failedRequests.push(`${r.url()} ${r.status()}`);
+});
 page.on('dialog', (d) => d.accept());
 
+let server;
 try {
   let app;
   if (MODE === 'file') {
     await page.goto(FILE_URL);
     app = page.mainFrame();
+  } else if (MODE === 'document') {
+    const html = readFileSync(process.env.DOC_HTML, 'utf8');
+    server = createServer((req, res) => {
+      const origin = `http://127.0.0.1:${server.address().port}`;
+      if (req.url === '/') {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end('<!doctype html><body style="margin:0"></body>');
+      } else if (req.url === '/app/') {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff',
+          'Content-Security-Policy': process.env.DOC_POLICY.replaceAll('ORIGIN', origin) }).end(html);
+      } else {
+        res.writeHead(404).end(); // what a sandboxed preview gets for a request without the cookie
+      }
+    });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    await page.evaluate((sb) => {
+      document.body.innerHTML = `<iframe id="preview" sandbox="${sb}" src="/app/" style="width:100vw;height:100vh;border:0"></iframe>`;
+    }, SANDBOX);
+    app = await (await page.waitForSelector('#preview')).contentFrame();
   } else {
     await page.goto(`${BASE}/health`); // same origin as the site, like the React app
     const id = PROJECT_ID ?? await page.evaluate(async (idea) => {
@@ -111,7 +139,9 @@ try {
       dir: document.documentElement.dir, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
   });
   result.look = look;
-  check('stylesheet_applied', look.rules > 0 && look.radius !== '0px', `${look.rules} CSS rules, button radius ${look.radius}`);
+  // An unstyled button has no rounded corners; the app's style.css gives it 9px. (CSS rules cannot be
+  // counted on file://, so the computed style is the evidence.)
+  check('stylesheet_applied', look.radius !== '0px', `${look.rules} CSS rules readable, button radius ${look.radius}`);
   check('text_readable', look.titleContrast >= 3 && look.buttonContrast >= 3,
     `contrast title ${look.titleContrast.toFixed(2)}, button ${look.buttonContrast.toFixed(2)}`);
   check('fits_the_width', look.overflow <= 2, `page is ${look.overflow}px wider than the viewport`);
@@ -160,6 +190,7 @@ try {
   await page.screenshot({ path: join(OUT, `${MODE}-${VIEWPORT}-error.png`) }).catch(() => {});
 } finally {
   await browser.close();
+  server?.close();
 }
 
 result.status = result.problems.length ? 'failed' : 'passed';

@@ -9,6 +9,19 @@ export const QA_NOTES = {
   not_run: 'لم يُشغَّل الاختبار على هذا التطبيق.',
 };
 
+// The preview rendering check (backend/orchestrator/preview_check.py): the app as the user sees it.
+export const PREVIEW_NOTES = {
+  failed: 'نجحت الفحوصات الوظيفية، لكن المعاينة لم تُظهر التطبيق بشكل صحيح. التفاصيل في تقرير الاختبار.',
+  unavailable: 'نجحت الفحوصات الوظيفية، لكن تعذّر التحقق من ظهور التطبيق في المعاينة.',
+  not_checked: 'نجحت الفحوصات الوظيفية، ولم يُتحقق من ظهور التطبيق في المعاينة لهذا المشروع.',
+};
+
+/** verified | failed | unavailable | not_checked (projects built before the check existed). */
+export function previewStatus(project) {
+  const s = project?.qa?.preview?.status;
+  return s === 'verified' || s === 'failed' || s === 'unavailable' ? s : 'not_checked';
+}
+
 /** Number of repairs the backend actually made. */
 export function repairCount(project) {
   const n = Number(project?.repair_attempt ?? 0);
@@ -24,13 +37,18 @@ export function qaSummary(project) {
   const m = project?.metrics ?? null;
   const skipped = m?.checks_skipped ?? qa.skippedChecks.length;
   switch (qa.status) {
-    case 'passed':
-      return {
-        ...qa,
-        tone: 'done',
-        text: m ? `اجتاز ${m.checks_passed} من ${m.checks_total} فحوصات${skipped ? ` · تخطّى ${skipped}` : ''}` : 'اجتاز الاختبار',
-        note: null,
-      };
+    case 'passed': {
+      const text = m ? `اجتاز ${m.checks_passed} من ${m.checks_total} فحوصات${skipped ? ` · تخطّى ${skipped}` : ''}` : 'اجتاز الاختبار';
+      // The 8 functional checks do not see the preview; only a verified preview makes the app "ready".
+      const preview = previewStatus(project);
+      if (preview === 'failed') {
+        return { ...qa, ok: false, preview, tone: 'failed', noteTone: 'error', text: `${text} · فشل عرض المعاينة`, note: PREVIEW_NOTES.failed };
+      }
+      if (preview !== 'verified') {
+        return { ...qa, ok: false, preview, tone: 'waiting', noteTone: 'waiting', text: `${text} · لم يُتحقق من المعاينة`, note: PREVIEW_NOTES[preview] };
+      }
+      return { ...qa, preview, tone: 'done', text, note: null };
+    }
     case 'failed': {
       const failed = m?.checks_failed ?? qa.failedChecks.length;
       return {

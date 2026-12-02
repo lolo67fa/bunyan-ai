@@ -63,7 +63,7 @@ export default function DeliveryView({ project }) {
           {req?.app?.name}: {req?.app?.description}
         </p>
         {qa.note && (
-          <Notice tone={qa.status === 'not_run' ? undefined : 'error'} testId="qa-note">
+          <Notice tone={qa.noteTone ?? (qa.status === 'not_run' ? undefined : 'error')} testId="qa-note">
             {qa.note}
             {qa.failedChecks.length > 0 && <span className="mono ltr"> ({qa.failedChecks.join(', ')})</span>}
           </Notice>

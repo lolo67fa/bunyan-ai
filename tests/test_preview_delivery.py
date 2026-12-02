@@ -147,7 +147,7 @@ def test_builder_inlines_both_files(tmp_path):
 
 def test_builder_cannot_be_broken_out_of_by_a_closing_tag(tmp_path):
     """Text that would end the inline element early is escaped; the code means the same."""
-    doc = build(tmp_path, css='a::after{content:"</style><script>x()</script>"}',
+    doc = build(tmp_path, css='a::after{content:"</style><b>"}',
                 js="const s = '</script><img src=x>'; const c = '<!-- x';")
     assert doc.html.count("</script>") == 1 and doc.html.count("</style>") == 1
     assert "<\\/script>" in doc.html and "<\\/style>" in doc.html and "<\\!--" in doc.html

@@ -23,7 +23,9 @@ from backend.agents.developer.repair import MAX_REPAIRS, restore_from_contracts
 from backend.agents.project_manager import OUTPUT_FILES, run_project_manager, write_outputs
 
 PLAN_FILE, RISKS_FILE = OUTPUT_FILES
+from backend.agents.qa_tester import runner as qa_tester_runner
 from backend.agents.qa_tester.runner import run_qa
+from backend.orchestrator import preview_check
 from backend.orchestrator.qa_stage import (
     QA_BLOCKED,
     QA_NOT_RUN,
@@ -75,6 +77,7 @@ def run_pipeline(
     *,
     qa_runner: Optional[QaRunner] = None,
     repair: Optional[RepairStrategy] = None,
+    preview_checker: Optional[Callable[[Path, Path], dict]] = None,
 ) -> dict:
     """Run Architect, Developer and QA for one approved project and store the files.
 
@@ -89,6 +92,7 @@ def run_pipeline(
         app/style.css
         app/app.js
         test_report.json        (when QA ran)
+        preview_check.json      (when QA ran: the preview, rendered as the user sees it)
         qa_evidence/            (screenshots and traces of failed checks)
         project_plan.md
         risks.md
@@ -125,6 +129,11 @@ def run_pipeline(
     project["artifacts"] = []
     if qa_runner is None and _qa_enabled():
         qa_runner = run_qa
+    # The 8 functional checks do not see the preview the user gets; this check does. It runs
+    # with Sara's real QA Tester (Node.js and Chromium are there) and is reported next to it;
+    # a stand-in runner, as in most tests, does not start a browser.
+    if preview_checker is None and qa_runner is qa_tester_runner.run_qa:
+        preview_checker = preview_check.check_preview
     if repair is None and _repair_enabled():
         repair = _default_repair(project)
     project["repair_attempt"] = 0
@@ -151,6 +160,13 @@ def run_pipeline(
             if repair is not None:
                 qa_report = _repair_loop(project, on_update, workdir, app_dir, requirements, architecture,
                                          qa_runner, repair, qa_report, started)
+            if preview_checker is not None:
+                try:
+                    rendered = preview_checker(app_dir, workdir)
+                except Exception as exc:  # the check could not run: say so, never "verified"
+                    rendered = {"status": preview_check.UNAVAILABLE,
+                                "problems": [f"The preview check could not run ({type(exc).__name__})."]}
+                project["qa"]["preview"] = preview_check.summary(rendered)
 
         _update(project, on_update, workdir, status="documenting", current_agent="project_manager")
         _document(project, workdir, requirements, architecture, qa_report)
