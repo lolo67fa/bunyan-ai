@@ -66,16 +66,25 @@ Data stays in the `bunyan-data` volume across `docker compose restart` and `down
 
 ## Deploy on Railway
 
-1. Create a project and a service. The live demo is deployed by upload from a checkout of
-   `deploy/club-demo` (`railway up --detach`); it is not linked to GitHub, so pushing a branch never
-   changes the live site. Railway builds the `Dockerfile` (see `railway.json`, health check `/health`).
+**Releasing to the live demo: follow [docs/DEPLOY-RUNBOOK.md](docs/DEPLOY-RUNBOOK.md)**
+(`scripts/railway_deploy.py`: pre-deployment checks, upload of an exact commit from a clean LF
+checkout, post-deployment checks, rollback). Never upload a Windows working folder: a CRLF
+`docker/entrypoint.sh` stops every container (incident of 2026-12-02).
+
+1. Create a project and a service. The live demo is deployed by upload (`railway up --detach`) of
+   an exact commit of `main`; it is not linked to GitHub, so pushing a branch never changes the
+   live site. Railway builds the `Dockerfile`. The service does not read `railway.json` (Config
+   as Code is deprecated; see the runbook): its build, restart and health-check settings live on
+   the service itself.
 2. Add a volume to the service, mounted at `/data`.
 3. Service variables: everything from `deploy.env.example` with real values. Put
    `BUNYAN_USERS` and, for real analysis, `ANTHROPIC_API_KEY` as variables there (never in git).
 4. Settings, Networking: generate a public domain (`https://<name>.up.railway.app`).
 5. Check: `curl https://<name>.up.railway.app/health` returns `{"status":"ok"}`; in guest mode the
    homepage opens without a login, with `BUNYAN_AUTH=required` it asks for one.
-6. Rollback: Deployments → redeploy an earlier successful deployment (volume and variables stay).
+6. Rollback: redeploy the last known good commit from `docs/deploy/RELEASES.md` with
+   `scripts/railway_deploy.py`, or redeploy an earlier SUCCESS deployment if Railway still lists
+   one (volume and variables stay). Details: [docs/DEPLOY-RUNBOOK.md](docs/DEPLOY-RUNBOOK.md).
 
 Size the service at 2 GB RAM (Chromium for QA plus the backend). Hobby plan: $5/month
 including $5 of usage; usage is about $10 per GB of RAM and $20 per vCPU per month.

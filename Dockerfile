@@ -50,10 +50,15 @@ COPY docker/entrypoint.sh /usr/local/bin/bunyan-entrypoint
 COPY --from=frontend /src/frontend/dist /app/frontend-dist
 
 # Non-root user. It owns only what it must write: /data and the QA report folder.
+# The entrypoint loses any CR (a Windows checkout without .gitattributes) and the build stops
+# unless it is a valid sh script, so a bad line ending can never reach a running container.
 RUN useradd --uid 10001 --create-home --shell /usr/sbin/nologin bunyan \
  && mkdir -p /data tests/e2e/reports \
  && chown -R bunyan:bunyan /data tests/e2e/reports \
- && chmod 0755 /usr/local/bin/bunyan-entrypoint
+ && sed -i 's/\r$//' /usr/local/bin/bunyan-entrypoint \
+ && chmod 0755 /usr/local/bin/bunyan-entrypoint \
+ && head -n 1 /usr/local/bin/bunyan-entrypoint | grep -qx '#!/bin/sh' \
+ && sh -n /usr/local/bin/bunyan-entrypoint
 
 ENV BUNYAN_DATA_DIR=/data \
     BUNYAN_FRONTEND_DIR=/app/frontend-dist \

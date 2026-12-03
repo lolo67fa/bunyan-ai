@@ -6,6 +6,8 @@ on:
     branches: [ "feature/**", "deploy/**", "main" ]
   pull_request:
     branches: [ "main" ]
+  # A manual run on any branch or commit, when GitHub does not deliver a pull_request event.
+  workflow_dispatch:
 
 jobs:
   test:
@@ -24,6 +26,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install fastapi uvicorn httpx pydantic pytest
           pip install -r backend/agents/business_analyst/requirements-direct.txt
+
+      - name: Deployment files (LF line endings, executable entrypoint, Dockerfile safeguards)
+        run: |
+          python scripts/check_deploy_files.py
+          python -m pytest tests/test_deploy_safety.py -v
 
       - name: Run Business Analyst and Architect tests (offline, fake LLM clients)
         run: |
@@ -82,3 +89,26 @@ jobs:
           npm ci
           npm test
           npm run build
+
+  # The production image, built and started the way Railway runs it.
+  docker-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build the production image
+        run: docker build -t bunyan:ci .
+
+      - name: Start it as Railway does; full guest journey inside it (QA 8/8, preview verified, ZIP, isolation)
+        run: python scripts/railway_deploy.py container-smoke --image bunyan:ci
+
+      - name: A CRLF entrypoint (a Windows checkout) is refused by the check, and the image still starts
+        run: |
+          sed -i 's/$/\r/' docker/entrypoint.sh
+          if python scripts/check_deploy_files.py; then echo "the check missed a CRLF entrypoint"; exit 1; fi
+          docker build -t bunyan:crlf .
+          python scripts/railway_deploy.py container-smoke --image bunyan:crlf --health-only
