@@ -378,7 +378,7 @@ def container_smoke(image: str, health_only: bool) -> int:
         print(f"  ✓ {image}: the container started and /health answers")
         top = run(["docker", "top", name, "-eo", "user,args"], check=False).splitlines()
         server = next((line for line in top if "uvicorn" in line), "")
-        print(f"  ✓ server process: {server.strip() or 'not listed'}")
+        print(f"  · server process (information): {server.strip() or 'not listed by docker top'}")
         if health_only:
             return 0
         failures = smoke(base, secure_cookie=False)
