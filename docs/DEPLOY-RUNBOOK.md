@@ -145,10 +145,14 @@ Checked with the Railway CLI v5.75.0 and the official documentation on 2026-12-0
     (auto-detected), restart `ON_FAILURE` with 10 retries, and **no health check path**.
   - So the deprecation changes nothing in production. `railway.json` is kept as the documented
     intent, and for anyone who links the service to config files later.
-- **Gap found: deployments are not gated on `/health`.** Railway does not wait for `/health` before
-  switching traffic to a new deployment. The deploy script checks `/health` itself afterwards.
-  **Recommended, with the lead's approval:** Railway → service `bunyan` → Settings → Deploy →
-  Healthcheck Path `/health`, timeout 60 s. It is a service setting: no code change, no new cost.
+- **Health check on the service: `/health`, 60 s** (approved by the lead; set on 2026-12-03 with
+  `railway api` mutation `serviceInstanceUpdate`, fields `healthcheckPath` and `healthcheckTimeout`
+  only). Railway now waits for `/health` before switching traffic to a new deployment; first in
+  effect for deployment `09be9b53`. Check it with
+  `railway api 'query{serviceInstance(serviceId:"<id>",environmentId:"<id>"){healthcheckPath healthcheckTimeout}}'`.
+  `railway environment edit --service-config … --stage` answered "No changes to apply" for these
+  fields with CLI v5.75.0, so the API mutation was used. Undo: the same mutation with
+  `healthcheckPath: null`.
 - **Do not run `railway config apply` with a generated file.** `railway config migrate --show`
   generates a file that lists the service but **no volume**, and the documentation warns that
   `apply` can delete a volume the file does not include. A migration to `.railway/railway.ts`
