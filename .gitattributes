@@ -1,0 +1,11 @@
+# Files that run or are read inside the Linux container keep LF line endings on every
+# checkout, including Windows with core.autocrlf=true. A CRLF entrypoint makes the kernel look
+# for "/bin/sh\r" and the container never starts (Railway deployment f766f385, 2026-12-02).
+# Checked in CI by scripts/check_deploy_files.py.
+*.sh            text eol=lf
+Dockerfile      text eol=lf
+.dockerignore   text eol=lf
+docker/**       text eol=lf
+compose.yaml    text eol=lf
+railway.json    text eol=lf
+scripts/*.py    text eol=lf
