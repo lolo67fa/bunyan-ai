@@ -83,7 +83,7 @@ try {
     // Now one of the analyst's own suggestions: the analysis completes.
     await page.getByTestId('question-Q-1').locator('input[value="المواعيد"]').check();
     await button().click();
-    const approve = page.getByTestId('approve');
+    const approve = page.getByTestId('approve').first(); // one in the header, one after the review
     check('review_reached', await approve.waitFor({ timeout: 30_000 }).then(() => true).catch(() => false), 'no review screen');
     await page.screenshot({ path: join(OUT, 'journey-review.png') });
     await approve.click();
