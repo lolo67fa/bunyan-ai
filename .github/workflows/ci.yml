@@ -92,6 +92,8 @@ jobs:
 
       - name: Clarification answers in real Chromium (success, error, timeout, double click, full journey)
         run: |
+          # The production build (as in the Dockerfile): the app calls the real backend, not its mock API.
+          (cd frontend && VITE_API_MODE=http VITE_API_BASE_URL= npm run build)
           python -m pytest tests/test_clarification_browser.py -v -rs
 
       - name: Keep the clarification screenshots

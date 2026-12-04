@@ -3,8 +3,10 @@
 Regression for the live bug of 2026-12-04: after the answers were sent (200, saved), the mock
 analyst asked again and the button stayed on "جاري الإرسال…" for ever. Runs
 tests/e2e/live/clarification.mjs against the backend serving the built frontend, in guest mode,
-with the mock analyst and the real QA. Needs Node.js, the QA suite's Playwright and a frontend
-build (frontend/dist); skipped without them.
+with the mock analyst and the real QA. Needs Node.js, the QA suite's Playwright and a production
+frontend build that talks to the backend, as in the Dockerfile:
+    cd frontend && VITE_API_MODE=http VITE_API_BASE_URL= npm run build
+Skipped without them.
 """
 
 import json

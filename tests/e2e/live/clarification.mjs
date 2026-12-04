@@ -14,8 +14,9 @@
 //   error     POST /answers answers 500: the button is released and an Arabic error is shown
 //   timeout   POST /answers never answers: released after the client's 15 s timeout, with its message
 //   double    two quick clicks send exactly one POST /answers
-// Prints one JSON line; exits 1 when a check fails. Needs the backend serving the built frontend
-// (BUNYAN_FRONTEND_DIR) with the mock analyst.
+// Prints one JSON line; exits 1 when a check fails. Needs the backend serving the production
+// frontend build (VITE_API_MODE=http, BUNYAN_FRONTEND_DIR) with the mock analyst; a default
+// build talks to the frontend's own mock API and never reaches the backend.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
