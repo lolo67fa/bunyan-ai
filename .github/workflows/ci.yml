@@ -24,7 +24,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install fastapi uvicorn httpx pydantic pytest
+          pip install -r backend/requirements-server.txt pytest
           pip install -r backend/agents/business_analyst/requirements-direct.txt
 
       - name: Deployment files (LF line endings, executable entrypoint, Dockerfile safeguards)
@@ -89,6 +89,20 @@ jobs:
           npm ci
           npm test
           npm run build
+
+      - name: Clarification answers in real Chromium (success, error, timeout, double click, full journey)
+        run: |
+          # The production build (as in the Dockerfile): the app calls the real backend, not its mock API.
+          (cd frontend && VITE_API_MODE=http VITE_API_BASE_URL= npm run build)
+          python -m pytest tests/test_clarification_browser.py -v -rs
+
+      - name: Keep the clarification screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clarification-evidence
+          path: tests/e2e/reports/clarification
+          if-no-files-found: ignore
 
   # The production image, built and started the way Railway runs it.
   docker-image:

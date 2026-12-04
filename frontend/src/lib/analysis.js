@@ -68,8 +68,28 @@ export function analysisNotices(project) {
     }
   }
 
+  // Answers were sent and saved, but the analyst still has questions (often the same ones):
+  // say so, or the screen looks as if nothing happened.
+  const run = project.analysis;
+  if (project.status === 'awaiting_clarification' && run?.kind === 'answers' && run?.outcome === 'succeeded') {
+    notices.push({
+      tone: 'waiting',
+      testId: 'still-unclear',
+      text: run.mode === 'mock'
+        ? 'حُفظت إجاباتك، لكن المحلّل في الوضع التجريبي لم يتعرّف على نوع التطبيق بعد. يفهم الأنواع المقترحة في السؤال الأول فقط: اختر أقربها، أو عدّل الفكرة لتصف أحدها.'
+        : 'حُفظت إجاباتك، وما زال المحلّل يحتاج توضيح الأسئلة المعروضة قبل كتابة المتطلبات.',
+    });
+  }
+
   if (project.compatibility?.supported === false && project.status === 'awaiting_approval') {
     notices.push({ tone: 'error', testId: 'compatibility-warning', text: project.compatibility.message });
   }
   return notices;
+}
+
+/** An Arabic message for a failed answers submission (the backend's 409/422 details are English). */
+export function answersError(err) {
+  if (err?.status === 409) return 'تغيّرت حالة المشروع قبل وصول إجاباتك. حدّث الصفحة لترى حالته الحالية.';
+  if (err?.status === 422) return 'لم تُقبل الإجابات: أجب عن سؤال واحد على الأقل ثم أعد الإرسال.';
+  return err?.message || 'تعذّر إرسال الإجابات. حاول مرة أخرى.';
 }
