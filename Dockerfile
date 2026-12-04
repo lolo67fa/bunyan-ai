@@ -33,8 +33,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # Python: FastAPI + the Business Analyst's direct Anthropic backend (no CrewAI, no dev tools)
-COPY backend/agents/business_analyst/requirements.txt backend/agents/business_analyst/requirements-direct.txt /tmp/req/
-RUN pip install "fastapi>=0.110,<1" "uvicorn>=0.29,<1" -r /tmp/req/requirements-direct.txt && rm -rf /tmp/req
+# Exact server versions (backend/requirements-server.txt): an unpinned release once broke every request.
+COPY backend/requirements-server.txt backend/agents/business_analyst/requirements.txt backend/agents/business_analyst/requirements-direct.txt /tmp/req/
+RUN pip install -r /tmp/req/requirements-server.txt -r /tmp/req/requirements-direct.txt && rm -rf /tmp/req
 
 # QA suite dependencies and Chromium with its system libraries
 COPY tests/e2e/package.json tests/e2e/package-lock.json tests/e2e/

@@ -1,0 +1,13 @@
+# The web server's exact versions, used by CI and by the Docker image (Railway).
+# Taken from the last green CI run on main (2026-12-03, run 47084343615).
+#
+# Unpinned, a new release reached CI and the image the next day: fastapi 0.165.1 with
+# opentelemetry-api 1.46.0 failed every request with "TypeError: get_logger() takes 1 positional
+# argument" (CI run 47405620760, /health 500 in the built image). Upgrade on purpose, in a PR,
+# and only with green CI (including the docker-image job).
+fastapi==0.165.0
+starlette==1.10.0
+uvicorn==0.55.0
+opentelemetry-api==1.45.3
+pydantic==2.14.4
+httpx==0.29.0
