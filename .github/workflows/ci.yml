@@ -90,6 +90,18 @@ jobs:
           npm test
           npm run build
 
+      - name: Clarification answers in real Chromium (success, error, timeout, double click, full journey)
+        run: |
+          python -m pytest tests/test_clarification_browser.py -v -rs
+
+      - name: Keep the clarification screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clarification-evidence
+          path: tests/e2e/reports/clarification
+          if-no-files-found: ignore
+
   # The production image, built and started the way Railway runs it.
   docker-image:
     runs-on: ubuntu-latest
