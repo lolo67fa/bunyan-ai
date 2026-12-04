@@ -26,7 +26,8 @@ export function FeedbackDialog({ project, onClose, onDone }) {
       onClose();
     } catch (e) {
       setError(e.message);
-      setSending(false);
+    } finally {
+      setSending(false); // never left disabled after the request settles
     }
   }
 
@@ -74,7 +75,8 @@ export function ReviewActions({ project, onDone }) {
       onDone(await approveRequirements(project.project_id, { approved: true }));
     } catch (e) {
       setError(e.message);
-      setSending(false);
+    } finally {
+      setSending(false); // never left disabled after the request settles
     }
   }
   return (

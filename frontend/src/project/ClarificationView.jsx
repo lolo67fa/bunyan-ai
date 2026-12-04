@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react';
 import { submitAnswers } from '../api/client.js';
 import { useToast } from '../components/ui.jsx';
 import { go } from '../hooks/useHashRoute.js';
+import { answersError } from '../lib/analysis.js';
 import AnalysisNotices from './AnalysisNotices.jsx';
 import { saveDraft } from './draft.js';
 
 const OTHER = '__other__';
+
 
 /** "بعض التفاصيل قبل كتابة المتطلبات" — answers the analyst's questions. */
 export default function ClarificationView({ project, onDone }) {
@@ -35,6 +37,7 @@ export default function ClarificationView({ project, onDone }) {
 
   async function onSubmit(e) {
     e.preventDefault();
+    if (sending) return; // one submission at a time
     const missing = {};
     const answers = {};
     questions.forEach((q) => {
@@ -48,11 +51,14 @@ export default function ClarificationView({ project, onDone }) {
     setServerError('');
     try {
       const p = await submitAnswers(project.project_id, answers);
-      toast('أُرسلت إجاباتك. يكمل المحلّل الآن.');
+      // The analyst can answer with new questions (or the same ones): then this screen stays,
+      // with the answers kept, and must be usable again.
+      toast(p.status === 'awaiting_clarification' ? 'أُرسلت إجاباتك، وما زال المحلّل يحتاج توضيحاً.' : 'أُرسلت إجاباتك. يكمل المحلّل الآن.');
       onDone(p);
     } catch (err) {
-      setServerError(err.message);
-      setSending(false);
+      setServerError(answersError(err));
+    } finally {
+      setSending(false); // never left on "جاري الإرسال…": success, failure or timeout
     }
   }
 

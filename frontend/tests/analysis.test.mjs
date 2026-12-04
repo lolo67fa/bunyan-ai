@@ -51,3 +51,35 @@ test('nothing is shown while analysing or without a project', () => {
   assert.deepEqual(ids({ status: 'analyzing', revision: { changed: false, feedback: 'x' } }), []);
   assert.deepEqual(analysisNotices(null), []);
 });
+
+// Clarification answers that leave the project in clarification (live bug: the button stayed
+// on "جاري الإرسال…" and nothing explained why the same questions came back).
+import { answersError } from '../src/lib/analysis.js';
+
+const asked = { status: 'needs_clarification', language: 'ar', clarification_questions: [{ id: 'Q-1' }] };
+const afterAnswers = (mode) => ({
+  status: 'awaiting_clarification', requirements: asked,
+  analysis: { kind: 'answers', mode, outcome: 'succeeded', previous_status: 'awaiting_clarification' },
+});
+
+test('answers that still need clarification are explained, never silent', () => {
+  const [mock] = analysisNotices(afterAnswers('mock'));
+  assert.equal(mock.testId, 'still-unclear');
+  assert.match(mock.text, /حُفظت إجاباتك/);
+  assert.match(mock.text, /الأنواع المقترحة/);
+  const [llm] = analysisNotices(afterAnswers('llm'));
+  assert.equal(llm.testId, 'still-unclear');
+  assert.doesNotMatch(llm.text, /التجريبي/);
+});
+
+test('the first clarification round shows no still-unclear notice', () => {
+  const first = { status: 'awaiting_clarification', requirements: asked, analysis: { kind: 'initial', mode: 'mock', outcome: 'succeeded' } };
+  assert.deepEqual(ids(first), []);
+});
+
+test('failed submissions get an Arabic message', () => {
+  assert.match(answersError({ status: 409, message: 'Project is not awaiting clarification' }), /تغيّرت حالة المشروع/);
+  assert.match(answersError({ status: 422, message: 'At least one non-empty answer is required' }), /أجب عن سؤال واحد/);
+  assert.equal(answersError({ status: 0, message: 'انتهت المهلة' }), 'انتهت المهلة');
+  assert.match(answersError({}), /تعذّر إرسال الإجابات/);
+});
