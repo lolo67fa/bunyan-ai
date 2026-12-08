@@ -138,7 +138,7 @@ def cover():
     hero = (REPO / "frontend/public/landing/hero-1600.webp").as_uri()  # the same photo as the site's homepage
     team = "".join(f"<div><b>{html.escape(n)}</b><span>{html.escape(r)}</span></div>" for n, r in TEAM)
     return f"""<section class="cover"><div class="bg"><img src="{hero}" alt=""></div>
-<div class="nav"><div class="brand">{logo}<span>BUNYAN AI</span></div><span class="tag">Final Project Report · December 2026</span></div>
+<div class="nav"><div class="brand">{logo}<span>BUNYAN AI</span></div></div>
 <div class="hero">
 <span class="eyebrow">Tuwaiq Club · King Saud University · Riyadh</span>
 <h1>From an idea to a tested web application, <span class="grad">with a five-agent pipeline.</span></h1>
