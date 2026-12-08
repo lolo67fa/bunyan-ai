@@ -1,0 +1,48 @@
+{
+ "project_id": "d55e440f-924f-4c80-b6e0-97b9decfc516",
+ "status": "completed",
+ "qa": {
+  "status": "passed",
+  "attempt": 0,
+  "failed_checks": [],
+  "skipped_checks": [],
+  "warnings": [
+   "Required fields with a default are pre-filled, so empty-input checks do not leave them empty: status"
+  ],
+  "preview": {
+   "status": "verified",
+   "problems": []
+  }
+ },
+ "metrics": {
+  "pass_rate": 1,
+  "checks_passed": 8,
+  "checks_total": 8,
+  "checks_failed": 0,
+  "checks_skipped": 0,
+  "checks_not_run": 0,
+  "run_time_seconds": 7.6
+ },
+ "app": {
+  "name": "إدارة الحجوزات",
+  "description": "تطبيق ويب بسيط لإضافة الحجوزات وعرضها وتعديل مواعيدها وإلغائها مع اسم العميل والتاريخ والوقت والحالة.",
+  "target_users": [
+   "أصحاب الأعمال الصغيرة",
+   "موظفو الاستقبال"
+  ]
+ },
+ "preview_rows_created": 2,
+ "zip_files": [
+  "app/app.js",
+  "app/index.html",
+  "app/style.css",
+  "architecture.json",
+  "preview_check.json",
+  "project_plan.md",
+  "repair_history.json",
+  "requirements.json",
+  "risks.md",
+  "test_report.json"
+ ],
+ "zip_rows_after_reload": 1
+}
