@@ -13,16 +13,20 @@
 | **Team** | Six members, Tuwaiq Club, King Saud University; lead: Ghala Alshreef |
 | **Repository** | [github.com/lolo67fa/bunyan-ai](https://github.com/lolo67fa/bunyan-ai) |
 | **Live platform** | [bunyan-production-dfa4e72b.up.railway.app](https://bunyan-production-dfa4e72b.up.railway.app) |
-| **Report baseline** | `main` @ `8f9f8d5`, CI run [47084343615](https://github.com/lolo67fa/bunyan-ai/actions/runs/47084343615) green. Live release `34197ce` (Railway deployment `09be9b53`). Pull request [#30](https://github.com/lolo67fa/bunyan-ai/pull/30) is open (§1.12). |
+| **Status (verified 2026-12-09)** | `main` @ `8f9f8d5`, unchanged since 2026-12-03; its CI run [47084343615](https://github.com/lolo67fa/bunyan-ai/actions/runs/47084343615) is green. Live: release `34197ce`, Railway deployment `09be9b53` (the active deployment, `/health` returns `ok`). Pull request [#30](https://github.com/lolo67fa/bunyan-ai/pull/30) is open and not deployed; CI on its latest commit `2fed463` is green ([47410118416](https://github.com/lolo67fa/bunyan-ai/actions/runs/47410118416)) (§1.12). |
 
 BUNYAN runs five specialised agents, coordinated by one orchestrator and connected by validated JSON
-contracts:
+contracts. Only one of them can use a language model:
 
-- the **Business Analyst** writes the requirements;
-- the **Architect** designs the screens and rules;
-- the **Developer** generates the application;
-- the **QA Tester** checks it in a real Chromium browser;
-- the **Project Manager** writes the plan and the risks from the real results.
+- the **Business Analyst** writes the requirements. It has two modes: a language-model mode (Claude,
+  protected, off on the public site) and a free deterministic mock, which is what visitors use;
+- the **Architect** designs the screens and rules (deterministic);
+- the **Developer** generates the application from a tested template (deterministic);
+- the **QA Tester** checks it in a real Chromium browser (deterministic);
+- the **Project Manager** writes the plan and the risks from the real results (deterministic).
+
+"Agent" here means a component with one responsibility and a validated input and output contract. It
+does not mean that every agent is powered by a language model.
 
 The user approves the requirements before anything is built. They receive a sandboxed preview, the
 test report and a ZIP of all files. The platform runs as one Docker image on Railway, open to
@@ -235,7 +239,7 @@ generated app is a booking manager. A free answer the mock cannot map brings the
   - data in `localStorage`, not shared across devices;
   - 8 fixed QA checks, not one test per acceptance criterion.
 - **The AI repair strategy has never run with a paid request** (experimental, off).
-- **Pending PR #30** (green in CI, waiting for approval):
+- **Pending PR #30** (open; CI green on its latest commit `2fed463`, run [47410118416](https://github.com/lolo67fa/bunyan-ai/actions/runs/47410118416); waiting for approval):
   - the clarification button that stayed on "Sending…" (§4.3);
   - pinned server versions after a FastAPI release broke every request in CI (§4.2).
 
@@ -432,7 +436,7 @@ built.
   - Deployment `09be9b53` was released with the script: every pre-check and 12/12 post-checks
     passed, with variables and volume unchanged.
   - The CRLF simulation in CI passed.
-  - PR #30 is green with the pinned versions.
+  - PR #30 is green with the pinned versions (run 47410118416 on `2fed463`).
 - **Lesson.** Deployments must be built from an exact, clean commit with pinned dependencies, and
   checked automatically before and after. A rollback must not depend on old deployments still
   existing.
@@ -491,7 +495,7 @@ site; **Paid** = real Claude request; **Sim.** = simulated model; **Rec.** = rec
 | E02 | English CRUD generation (CI, Browser) | QA 8/8, ZIP equals the stored files | Task manager and appointment booking 8/8 | Pass | — | One pipeline serves both languages | CI `[english-task-manager]`, `[appointment-booking]` |
 | E03 | Clarification, then review (Live) | Answers saved; review reached | Suggested type answered → requirements ready | Pass | — | The mock understands only its suggested types | Figures 1.3, 1.4 |
 | E04 | Approval workflow validation (CI) | Invalid bodies → 422, state unchanged | As expected | Pass | — | Typed request models | `tests/test_api_alignment.py` |
-| E05 | QA failure and deterministic repair (CI, Docker, Rec.) | Defect caught; repair; re-test passes | Broken persistence caught in CI; 7/8 → `app.js` restored → 8/8 | Pass | — | Count a repair only if files changed | `test_real_qa_finds_a_real_defect…`; `tests/test_repair_loop.py` |
+| E05 | QA failure and deterministic repair (CI, Docker, Rec.) | Defect caught; repair; re-test passes | Broken persistence caught in CI; 7/8 → `app.js` restored → 8/8 | Pass | — | Count a repair only if files changed | `tests/test_qa_pipeline.py` (real QA finds a real defect in a broken app); `tests/test_repair_loop.py` |
 | E06 | Real Claude analysis (Paid, Rec.) | Schema-valid requirements; app passes QA | 5 requests in 4 runs, about $1.29; the library app went on to QA 8/8 | Pass | — | Paid AI confined to one step | Runs 44769184001, 44725920842, 44716341099, 42211456095 |
 | E07 | Real output → Architect (first attempt) | 0 unmapped messages | 7, then 8 unmapped, and one crash | **Fail → fixed** | Real wording differed from the samples | Mapping rules plus real-output fixtures; 0 unmapped | `d46a166`, `19d12a3` |
 | E08 | Preview for guests (Live) | The app renders in the preview | Blank: only "BUNYAN AI" and a 16×6 button | **Fail → fixed** | Sandbox plus `SameSite=Lax` cookie (§4.1) | Self-contained preview; preview check | PR #27; run 46925883960 |
@@ -543,6 +547,7 @@ Claude Code, an AI coding tool, was used by the lead. It is a tool, not a team m
 | Diagram sources | [docs/final/src/diagrams.py](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/final/src/diagrams.py) |
 | Testing evidence | [CI runs](https://github.com/lolo67fa/bunyan-ai/actions) · [preview fix report](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/fixes/preview-blank-guest-mode.md) |
 | Deployment runbook and releases | [DEPLOY-RUNBOOK.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/DEPLOY-RUNBOOK.md) · [RELEASES.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/deploy/RELEASES.md) |
+| Demo video | **Not recorded.** No video exists; a ready-to-record script with a shot list and narration is in [BUNYAN-AI-Demo-Script.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/final/BUNYAN-AI-Demo-Script.md) |
 
 ### 5.3 Important pull requests
 
@@ -563,7 +568,7 @@ Claude Code, an AI coding tool, was used by the lead. It is a tool, not a team m
 | Latest green CI on `main` | [47084343615](https://github.com/lolo67fa/bunyan-ai/actions/runs/47084343615) |
 | Preview bug: failing before the fix / CI after | [46925883960](https://github.com/lolo67fa/bunyan-ai/actions/runs/46925883960) / [46930130767](https://github.com/lolo67fa/bunyan-ai/actions/runs/46930130767) |
 | Dependency breakage | [47405620760](https://github.com/lolo67fa/bunyan-ai/actions/runs/47405620760) |
-| Clarification bug: failing before / passing after | [47407764558](https://github.com/lolo67fa/bunyan-ai/actions/runs/47407764558) / [47409302714](https://github.com/lolo67fa/bunyan-ai/actions/runs/47409302714) |
+| Clarification bug: failing before / passing after | [47407764558](https://github.com/lolo67fa/bunyan-ai/actions/runs/47407764558) / [47409302714](https://github.com/lolo67fa/bunyan-ai/actions/runs/47409302714); latest PR #30 commit green: [47410118416](https://github.com/lolo67fa/bunyan-ai/actions/runs/47410118416) |
 | Live releases | `09be9b53` (`34197ce`, current), `d3730193` (`8afcef3`), `f766f385` (crashed): [RELEASES.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/deploy/RELEASES.md) |
 | Paid Claude runs | GitHub Actions runs 42211456095, 44716341099, 44725920842, 44769184001 ([AI-RELEASE-PLAN.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/AI-RELEASE-PLAN.md)) |
 | Screenshots in §1.11 | Live "Booking Manager" project, 2026-12-08 21:18 UTC; capture log in `docs/final/img/screens/capture-log.json` |

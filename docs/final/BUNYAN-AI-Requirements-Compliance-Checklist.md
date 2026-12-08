@@ -1,6 +1,6 @@
 # BUNYAN AI — Final Submission: Requirements Compliance Checklist
 
-Deliverable: [BUNYAN-AI-Final-Project-Report.pdf](BUNYAN-AI-Final-Project-Report.pdf) (25 pages, A4; the experiments table is on landscape pages).
+Deliverable: [BUNYAN-AI-Final-Project-Report.pdf](BUNYAN-AI-Final-Project-Report.pdf) (26 pages, A4; the two diagrams, the experiments table and the team table are on landscape pages so that every label and cell stays readable). Project status in the report was verified on 2026-12-09.
 Editable source: [BUNYAN-AI-Final-Project-Report.md](BUNYAN-AI-Final-Project-Report.md), built with
 [`src/build_report.py`](src/build_report.py); the diagrams come from [`src/diagrams.py`](src/diagrams.py).
 
@@ -27,8 +27,8 @@ Status key: **Done** = present in the PDF and checked page by page; **Not includ
 
 | Requirement | Status | Where |
 |---|---|---|
-| Diagram A: system architecture, with explanation | Done | §2.1 (Figure 2.1, "In plain words", component table) |
-| Diagram B: AI workflow including clarification, approval, repair and failure paths, with explanation | Done | §2.2 (Figure 2.2, step list, state table) |
+| Diagram A: system architecture, with explanation | Done | §2.1 (Figure 2.1 on a full landscape page, "In plain words", component table) |
+| Diagram B: AI workflow including clarification, approval, repair and failure paths, with explanation | Done | §2.2 (Figure 2.2 on a full landscape page, step list, state table) |
 | Where a language model is used and where it is not | Done | §2.3 |
 
 ## 3. Tech Stack and Engineering Decisions
@@ -62,7 +62,8 @@ Status key: **Done** = present in the PDF and checked page by page; **Not includ
 
 | Requirement | Status |
 |---|---|
-| Purple and white Bunyan identity, title page, contents with page numbers | Done |
+| Purple and white Bunyan identity; a cover modelled on the live site's homepage (night-time Riyadh photo from the site, same palette); contents with page numbers | Done |
+| The cover separates the one language-model step (Business Analyst, off on the public site) from the four deterministic agents | Done |
 | Page numbers on every page after the cover | Done |
 | Clickable links (35 internal contents links, external links to GitHub, CI runs and the live site) | Done; every external link checked on 2026-12-09 |
 | Screenshots from real platform interactions (mock mode, no paid AI), English idea and English output | Done; capture log in `img/screens/capture-log.json`. The platform interface itself is Arabic-only (English is "coming soon" in its settings), so its menus appear in Arabic |
@@ -73,7 +74,7 @@ Status key: **Done** = present in the PDF and checked page by page; **Not includ
 
 | Requirement | Status |
 |---|---|
-| `BUNYAN-AI-Final-Demo.mp4` | **Not included.** Skipped at the team lead's request. No video and no video link are claimed anywhere. |
+| `BUNYAN-AI-Final-Demo.mp4` | **Not recorded.** No video file or video link exists, and none is claimed. A ready-to-record script (shot list, timings, narration, honesty rules) is in [BUNYAN-AI-Demo-Script.md](BUNYAN-AI-Demo-Script.md); the report says this in §5.2. |
 
 ## Honesty checks
 
@@ -85,5 +86,5 @@ Status key: **Done** = present in the PDF and checked page by page; **Not includ
 ## Known gaps
 
 - The `src/diagrams.py` link in the PDF points to `main`, so it opens only after this documentation PR is merged.
-- The demo video was not produced (see above).
+- The demo video has not been recorded; the script is ready (see above).
 - The report text is English throughout; only the platform's own menus in the screenshots are Arabic.
