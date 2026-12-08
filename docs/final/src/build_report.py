@@ -145,6 +145,7 @@ def cover():
 <p class="lead">Product requirements, system architecture and AI workflow, technology decisions, challenges,
 testing and results, team contributions and links.</p>
 <div class="actions"><a class="btn primary" href="https://bunyan-production-dfa4e72b.up.railway.app">Open the live platform →</a>
+<a class="btn ghost" href="https://drive.google.com/file/d/1SSKTCSMvHQsBlkDPmS0P_UUBFXyvuWCb/view?usp=drivesdk">Watch the demo ▶</a>
 <a class="btn ghost" href="https://github.com/lolo67fa/bunyan-ai">GitHub repository</a></div>
 <div class="agents">
 <div><span class="k">01 · LANGUAGE MODEL</span><b>Business Analyst</b><span class="d">Claude in a protected mode, switched off

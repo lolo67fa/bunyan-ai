@@ -74,7 +74,7 @@ Status key: **Done** = present in the PDF and checked page by page; **Not includ
 
 | Requirement | Status |
 |---|---|
-| `BUNYAN-AI-Final-Demo.mp4` | **Not recorded.** No video file or video link exists, and none is claimed. A ready-to-record script (shot list, timings, narration, honesty rules) is in [BUNYAN-AI-Demo-Script.md](BUNYAN-AI-Demo-Script.md); the report says this in §5.2. |
+| Demo video | **Done.** [Watch the demo on Google Drive](https://drive.google.com/file/d/1SSKTCSMvHQsBlkDPmS0P_UUBFXyvuWCb/view?usp=drivesdk), provided by the team lead. It is linked on the cover and in §5.2 and Appendix A of the report. The link opens publicly (checked 2026-12-09); the video's content was not reviewed during this check. The recording script stays in [BUNYAN-AI-Demo-Script.md](BUNYAN-AI-Demo-Script.md) as a reference. |
 
 ## Honesty checks
 
@@ -86,5 +86,4 @@ Status key: **Done** = present in the PDF and checked page by page; **Not includ
 ## Known gaps
 
 - The `src/diagrams.py` link in the PDF points to `main`, so it opens only after this documentation PR is merged.
-- The demo video has not been recorded; the script is ready (see above).
 - The report text is English throughout; only the platform's own menus in the screenshots are Arabic.

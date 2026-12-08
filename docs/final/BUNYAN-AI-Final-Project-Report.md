@@ -547,7 +547,7 @@ Claude Code, an AI coding tool, was used by the lead. It is a tool, not a team m
 | Diagram sources | [docs/final/src/diagrams.py](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/final/src/diagrams.py) |
 | Testing evidence | [CI runs](https://github.com/lolo67fa/bunyan-ai/actions) · [preview fix report](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/fixes/preview-blank-guest-mode.md) |
 | Deployment runbook and releases | [DEPLOY-RUNBOOK.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/DEPLOY-RUNBOOK.md) · [RELEASES.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/deploy/RELEASES.md) |
-| Demo video | **Not recorded.** No video exists; a ready-to-record script with a shot list and narration is in [BUNYAN-AI-Demo-Script.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/final/BUNYAN-AI-Demo-Script.md) |
+| Demo video | [Watch the demo on Google Drive](https://drive.google.com/file/d/1SSKTCSMvHQsBlkDPmS0P_UUBFXyvuWCb/view?usp=drivesdk) (provided by the team) |
 
 ### 5.3 Important pull requests
 
@@ -572,6 +572,7 @@ Claude Code, an AI coding tool, was used by the lead. It is a tool, not a team m
 | Live releases | `09be9b53` (`34197ce`, current), `d3730193` (`8afcef3`), `f766f385` (crashed): [RELEASES.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/deploy/RELEASES.md) |
 | Paid Claude runs | GitHub Actions runs 42211456095, 44716341099, 44725920842, 44769184001 ([AI-RELEASE-PLAN.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/AI-RELEASE-PLAN.md)) |
 | Screenshots in §1.11 | Live "Booking Manager" project, 2026-12-08 21:18 UTC; capture log in `docs/final/img/screens/capture-log.json` |
+| Demo video | [Google Drive](https://drive.google.com/file/d/1SSKTCSMvHQsBlkDPmS0P_UUBFXyvuWCb/view?usp=drivesdk) |
 
 ## Appendix B: Glossary
 

@@ -1,8 +1,7 @@
 # BUNYAN AI — Ready-to-Record Demo Script
 
-**Status:** no demo video has been recorded. No video file or video link exists in the repository or in
-the final report. This script is for recording one; after recording, add the real link to §5.2 of the
-report and to the compliance checklist.
+**Status:** the demo video is recorded and available on [Google Drive](https://drive.google.com/file/d/1SSKTCSMvHQsBlkDPmS0P_UUBFXyvuWCb/view?usp=drivesdk). This script remains as a
+reference, for example to re-record the demo.
 
 - **Length:** about 5 minutes
 - **Site:** https://bunyan-production-dfa4e72b.up.railway.app (the live site, free mock analyst; no paid AI)
@@ -36,10 +35,9 @@ report and to the compliance checklist.
 | 12 | 4:35–4:55 | Click **Download ZIP** (the purple ZIP button); open `app/index.html` from the extracted folder; add a record; reload the page | "The ZIP contains the app and all the project documents. The app runs from disk, and the data stays after a reload because it is kept in the browser's localStorage." |
 | 13 | 4:55–5:10 | Back on the homepage, or the GitHub repository | "Limits: one entity per app, data in the browser only, and the public demo uses the mock analyst. The full report, the tests and the CI history are in the GitHub repository. Thank you." |
 
-## After recording
+## After re-recording
 
 1. Watch the whole recording once, and check that every result shown is real and readable.
-2. Upload it where the team can share it, for example a GitHub release asset (under 2 GB), or a
-   video platform set to *unlisted*.
-3. Add the real link to §5.2 of `BUNYAN-AI-Final-Project-Report.md`, rebuild the PDF with
-   `python docs/final/src/build_report.py`, and update the Demo video row of the compliance checklist.
+2. Replace the link in §5.2 and Appendix A of `BUNYAN-AI-Final-Project-Report.md` and on the cover
+   (`docs/final/src/build_report.py`), rebuild the PDF with `python docs/final/src/build_report.py`, and
+   update the Demo video row of the compliance checklist.
