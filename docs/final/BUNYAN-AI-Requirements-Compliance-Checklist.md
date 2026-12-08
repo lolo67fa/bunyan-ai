@@ -74,7 +74,7 @@ Status key: **Done** = present in the PDF and checked page by page; **Not includ
 
 | Requirement | Status |
 |---|---|
-| Demo video | **Linked; content not verified.** [Google Drive](https://drive.google.com/file/d/1SSKTCSMvHQsBlkDPmS0P_UUBFXyvuWCb/view?usp=drivesdk), provided by the team lead; linked on the cover, in §5.2 and in Appendix A. **Access:** opens without a Google sign-in (checked 2026-12-09), so external reviewers can reach it. **Content:** playback failed in the automated browser check ("an unexpected error occurred"), so it was **not confirmed** that the video shows the full live journey. A team member should play it once in a normal browser before submission. The recording script is in [BUNYAN-AI-Demo-Script.md](BUNYAN-AI-Demo-Script.md). |
+| Demo video | **Done.** [Google Drive](https://drive.google.com/file/d/1SSKTCSMvHQsBlkDPmS0P_UUBFXyvuWCb/view?usp=drivesdk), linked on the cover, in §5.2 and in Appendix A. **Access:** opens without a Google sign-in (checked 2026-12-09), so external reviewers can reach it. **Content:** confirmed by the team lead on 2026-12-09 to cover the live journey (playback was not possible in the automated browser check). The recording script is in [BUNYAN-AI-Demo-Script.md](BUNYAN-AI-Demo-Script.md). |
 
 ## Honesty checks
 
@@ -88,5 +88,4 @@ Status key: **Done** = present in the PDF and checked page by page; **Not includ
 
 - Links to files added by this PR (`diagrams.py`, the capture log) point to the exact commit, so they open now and after merge.
 - The README link to the final PDF is in this PR; it appears on `main` once the PR is merged.
-- **Open:** the demo video's content has not been confirmed (see above).
 - The report text is English throughout; only the platform's own menus in the screenshots are Arabic.
