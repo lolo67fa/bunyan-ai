@@ -10,6 +10,7 @@
 |---|---|
 | **Name** | BUNYAN AI (Bunyan: "structure" or "building") |
 | **What it is** | A multi-agent AI platform that turns an idea, written in Arabic or English, into a working, tested CRUD web application |
+| **Languages** | The platform's own interface is **Arabic-only** today (English is marked "coming soon" in its settings). Ideas, generated requirements and generated applications support **Arabic (RTL) and English (LTR)** |
 | **Team** | Six members, Tuwaiq Club, King Saud University; lead: Ghala Alshreef |
 | **Repository** | [github.com/lolo67fa/bunyan-ai](https://github.com/lolo67fa/bunyan-ai) |
 | **Live platform** | [bunyan-production-dfa4e72b.up.railway.app](https://bunyan-production-dfa4e72b.up.railway.app) |
@@ -37,7 +38,9 @@ anonymous guests.
 - **Live:** active on the public site.
 - **Implemented, off:** in the code and tested, but switched off in production.
 - **Experimental:** tested only with a simulated model.
-- **Pending PR:** fixed and green in CI, but not yet merged or deployed.
+- **Pending PR:** implemented and verified in CI, but not merged into `main` and not deployed. The
+  live site does not have it.
+- **Deployed:** merged into `main` and running on the live site.
 
 ### 1.2 Problem statement
 
@@ -132,14 +135,14 @@ The analyst flags these requests, and the Architect refuses multi-entity designs
 | Protected analyst for invited testers (access codes, quotas) | **Implemented, off** | `tests/test_llm_access.py` |
 | Architecture planning, app generation | Live | Figures 1.7, 1.8 |
 | QA: 8 checks in Chromium | Live | Figure 1.9; CI |
-| Preview rendering check (`verified` / `failed` / `unavailable`) | Live since 2026-12-02 | PR #27; live project `d55e440f` |
+| Preview rendering check (`verified` / `failed` / `unavailable`) | Live since 2026-12-02 | PR #27; live project `d4fc313c` (Figure 1.9) |
 | Deterministic repair loop (at most 2) | Live | `tests/test_repair_loop.py` |
 | AI repair strategy | **Experimental, off** | `tests/test_llm_repair.py` (simulated model) |
 | Project plan and risks | Live | Figure 1.10 |
 | Sandboxed preview, ZIP download | Live | Figures 1.11, 1.12, 1.13 |
 | Guest sessions, project isolation, CSRF protection | Live | §4.6, E09 |
 | $5 lifetime AI budget (fail-closed) | **Implemented, off** | `tests/test_llm_budget.py` |
-| Clarification screen never stuck; Arabic error messages | **Pending PR** (#30) | §4.3 |
+| Clarification screen never stuck; Arabic error messages; exact server versions | **Pending PR** (#30) | §4.2, §4.3 |
 
 ### 1.8 Functional requirements
 
@@ -172,8 +175,8 @@ The analyst flags these requests, and the Architect refuses multi-entity designs
 | NFR-04 | Visitor isolation | Owner check on every route (404 for others) |
 | NFR-05 | Abuse limits | Per-guest, per-address and site-wide quotas (`backend/security.py`) |
 | NFR-06 | Cost safety | No paid request without explicit configuration; worst case reserved; fail-closed |
-| NFR-07 | Bilingual UX | Arabic RTL and English LTR, light and dark themes, desktop and phone |
-| NFR-08 | Reproducible deployment | One image, pinned server versions, health check `/health` (60 s), `/data` volume, deploy script |
+| NFR-07 | Bilingual output | Ideas, requirements and generated apps in Arabic (RTL) or English (LTR). The platform interface itself is Arabic-only (English "coming soon"); light and dark themes, desktop and phone |
+| NFR-08 | Reproducible deployment | **Deployed:** one image, health check `/health` (60 s), `/data` volume, deploy script from an exact commit. **Pending PR #30:** exact server versions (`backend/requirements-server.txt`); `main` still allows any `fastapi<1` |
 | NFR-09 | Automated verification | CI on every push and pull request, including a Docker image job |
 | NFR-10 | No secrets in code | Variables only on Railway or in GitHub secrets; checked by the deploy script |
 
@@ -181,8 +184,8 @@ The analyst flags these requests, and the Architect refuses multi-entity designs
 
 | ID | User story | Acceptance criterion (verified by) |
 |---|---|---|
-| US-1 | As a guest, I describe an Arabic idea and get a working app. | Arabic idea → `completed`, QA 8/8, preview `verified` (CI `[arabic-inventory]`; live `d55e440f`) |
-| US-2 | As a guest with a vague idea, I answer questions before requirements are written. | Answers saved and re-analysed; review reached (live `d55e440f`; PR #30 browser test) |
+| US-1 | As a guest, I describe an Arabic idea and get a working app. | Arabic idea → `completed`, QA 8/8, preview `verified` (CI `[arabic-inventory]`; live Arabic project `d55e440f`, [log](https://github.com/lolo67fa/bunyan-ai/blob/09ec6cc4ea0adfb502d4be273b2f543ec6ab9430/docs/final/img/screens/capture-log.json)) |
+| US-2 | As a guest with a vague idea, I answer questions before requirements are written. | Answers saved and re-analysed; review reached (live `d4fc313c`, Figures 1.3–1.4; PR #30 browser test) |
 | US-3 | As a guest, I can ask for changes before anything is built. | Feedback under 3 characters → 422; status unchanged (`tests/test_api_alignment.py`) |
 | US-4 | As a guest, I can see whether my app really works. | The Tests view shows 8 checks and the preview status (Figure 1.9) |
 | US-5 | As a guest, my projects are private. | Another guest gets 404 for the project, preview and ZIP (live smoke test, CI) |
@@ -191,20 +194,26 @@ The analyst flags these requests, and the Architect refuses multi-entity designs
 
 ### 1.11 Expected user journey (real screenshots from the live site)
 
-Every figure below was captured from the live site on 2026-12-08 (21:18 UTC) in Chromium. It shows a
-real guest journey with the free mock analyst and an idea written in English. The project, "Booking
-Manager", completed with QA 8/8 and preview `verified` (from the downloaded `test_report.json` and
-`preview_check.json`). The platform's own interface is Arabic-only today; English is listed as
-"coming soon" in its settings. Everything the agents produced (questions, requirements, plan, app) is
-in English.
+Every figure below was captured from the live site on 2026-12-08 (QA run at 21:50 UTC) in Chromium,
+in one real guest session with the free mock analyst (no paid AI). The idea, written in English, was
+*"I want a simple app to organise my work and keep track of what I still need to finish"*. It does
+not name a record type, so the Business Analyst asked; the user answered **Tasks** and *"Title, due
+date, priority, status"*. The result is a **Task Manager** (project `d4fc313c`), which completed with
+QA 8/8 and preview `verified`. Every value comes from the
+[capture log](https://github.com/lolo67fa/bunyan-ai/blob/f891a87aaf8d09d6c9ec7414993c41be15b8ec14/docs/final/img/screens/capture-log.json).
+
+**Languages in these screenshots.** The platform's own interface is Arabic-only today (English is
+marked "coming soon" in its settings), so its menus are Arabic. The idea, the questions, the
+requirements, the plan and the generated app are English, because the idea was written in English;
+an Arabic idea produces Arabic output (E01).
 
 ![Figure 1.1: Homepage (Riyadh theme)](img/screens/01-home.jpg)
 
-![Figure 1.2: A new idea in English: a student attendance app](img/screens/02-new-idea.jpg)
+![Figure 1.2: A new idea in English: an app to organise work and track what is left](img/screens/02-new-idea.jpg)
 
-![Figure 1.3: The Business Analyst asks blocking clarification questions](img/screens/03-clarification.jpg)
+![Figure 1.3: The Business Analyst asks which records to manage, and which fields](img/screens/03-clarification.jpg)
 
-![Figure 1.4: Requirements ready for the user's review and approval](img/screens/04-requirements-review.jpg)
+![Figure 1.4: Task Manager requirements, ready for the user's review and approval](img/screens/04-requirements-review.jpg)
 
 ![Figure 1.5: The pipeline runs: Architect, Developer, QA, Project Manager](img/screens/05-progress.jpg)
 
@@ -220,14 +229,12 @@ in English.
 
 ![Figure 1.11: Preview tab: the generated app in its sandboxed frame](img/screens/11-preview-tab.jpg)
 
-![Figure 1.12: The generated app in use: two records created through its own form](img/screens/12-generated-app-crud.jpg)
+![Figure 1.12: The generated Task Manager in use: two tasks created through its own form](img/screens/12-generated-app-crud.jpg)
 
 ![Figure 1.13: The downloaded ZIP opened from disk; the record survives a reload (localStorage)](img/screens/13-zip-standalone.jpg)
 
 The free mock analyst recognises the record types it suggests (tasks, products / inventory,
-appointments). So, for the attendance idea above, the user chose "Appointments", and the
-generated app is a booking manager. A free answer the mock cannot map brings the same questions back;
-§4.3 explains this.
+appointments). A free answer the mock cannot map brings the same questions back; §4.3 explains this.
 
 ### 1.12 Current implementation and known limitations
 
@@ -241,7 +248,9 @@ generated app is a booking manager. A free answer the mock cannot map brings the
 - **The AI repair strategy has never run with a paid request** (experimental, off).
 - **Pending PR #30** (open; CI green on its latest commit `2fed463`, run [47410118416](https://github.com/lolo67fa/bunyan-ai/actions/runs/47410118416); waiting for approval):
   - the clarification button that stayed on "Sending…" (§4.3);
-  - pinned server versions after a FastAPI release broke every request in CI (§4.2).
+  - exact server versions, after a FastAPI release broke every request in CI (§4.2). Until PR #30 is
+    merged, `main` allows any `fastapi<1`; the live image, built on 2026-12-03 before that release,
+    is healthy.
 
   The live site does not have these changes yet.
 - **Not measured:** user studies, model comparisons and end-to-end timing studies. This report does
@@ -270,7 +279,7 @@ generated app is a booking manager. A free answer the mock cannot map brings the
 
 | Component | Code | Responsibility |
 |---|---|---|
-| Frontend | `frontend/` (React 19, Vite, JSX) | Idea, clarification, review, stages, Tests view, preview, downloads; RTL/LTR |
+| Frontend | `frontend/` (React 19, Vite, JSX) | Idea, clarification, review, stages, Tests view, preview, downloads; Arabic interface that shows Arabic or English content |
 | Backend / API | `backend/main.py` (FastAPI) | REST API, guest sessions, owner checks, quotas, Origin check, artifacts, preview, ZIP |
 | Orchestrator | `backend/orchestrator/pipeline.py`, `qa_stage.py`, `preview_check.py` | Runs agents 2–5, the repair loop and the preview check; records every status |
 | Agents | `backend/agents/{business_analyst,architect,developer,qa_tester,project_manager}` | One responsibility each; JSON contracts between them |
@@ -327,8 +336,8 @@ generated app is a booking manager. A free answer the mock cannot map brings the
 | Technology | Role | Why we selected it | Benefits | Alternatives actually evaluated | Decision |
 |---|---|---|---|---|---|
 | Python 3.11 | Backend, five agents, tests | One language for the API, agents and contracts | Shared Pydantic models and fixtures | None formally | — |
-| FastAPI + Pydantic v2 | REST API, request and contract validation | Typed models give 422 errors on bad input | Declarative validation of approvals and answers | None formally | Versions pinned after the 2026-12-04 breakage (PR #30) |
-| React 19 + Vite, JavaScript | Bilingual web UI | Components, fast builds, static output served by FastAPI | Built first against a mock API; one origin in production | No TypeScript (kept JS) | — |
+| FastAPI + Pydantic v2 | REST API, request and contract validation | Typed models give 422 errors on bad input | Declarative validation of approvals and answers | None formally | Exact versions in PR #30 after the 2026-12-04 breakage (CI-verified; **not merged or deployed**) |
+| React 19 + Vite, JavaScript | Web UI (Arabic interface; Arabic or English content) | Components, fast builds, static output served by FastAPI | Built first against a mock API; one origin in production | No TypeScript (kept JS) | — |
 | Anthropic Claude (`claude-opus-5-5`) | Business Analyst `llm` mode, experimental AI repair | Structured requirements from free Arabic/English text | Schema-valid output in 5 paid requests | **CrewAI** as the agent framework | **Rejected for the paid path:** about 150 packages, about 16 min install; the direct SDK is used (`69ac7aa`) |
 | Playwright + Chromium | QA Tester, preview check, browser tests | Proves CRUD works in a real browser, including reload | Real outcomes, not mocks | None formally | — |
 | HTML/CSS/JS + `localStorage` | Generated apps | Runs anywhere with no server | Previewable and downloadable as plain files | — | One entity, one browser (limitation) |
@@ -359,7 +368,7 @@ generated app is a booking manager. A free answer the mock cannot map brings the
 | Per-tester logins | Friction for a public demo | Signed anonymous guest sessions |
 | Five PRs reviewed separately | They passed alone but clashed together | One integration branch (Nov 11), then a delivery PR (#16) |
 | Preview linking `style.css` and `app.js` | Blank for guests (cookie not sent) | One document with hashed inline code (PR #27) |
-| Unpinned `fastapi` | A new release broke every request | `backend/requirements-server.txt` (PR #30) |
+| Unpinned `fastapi` | A new release broke every request in CI | `backend/requirements-server.txt` in PR #30 (CI-verified; **pending** merge and deployment) |
 | Uploading the working folder | CRLF entrypoint crashed the container | `scripts/railway_deploy.py` uploads a clean LF checkout (PR #28) |
 
 **Not done:** no other LLM, provider or framework was benchmarked, and no single-model baseline was
@@ -429,14 +438,19 @@ built.
       pre-deployment and post-deployment checks, and rolls back by rebuilding the last known good
       commit.
   - **Health check:** Railway's health check (`/health`, 60 s) is now set on the service.
-  - **Versions:** the server versions are pinned in `backend/requirements-server.txt` (PR #30).
+  - **Versions (pending):** exact server versions in `backend/requirements-server.txt`, used by CI and
+    the Dockerfile. This is in PR #30: verified in CI, **not merged and not deployed**. Until then
+    `main` allows any `fastapi<1`; the live image (built 2026-12-03, before the breaking release)
+    is healthy.
   - **CI:** `workflow_dispatch` was added. When an event was lost, the same commit was pushed to a
     `feature/` branch to run CI on it.
 - **Verification.**
   - Deployment `09be9b53` was released with the script: every pre-check and 12/12 post-checks
     passed, with variables and volume unchanged.
   - The CRLF simulation in CI passed.
-  - PR #30 is green with the pinned versions (run 47410118416 on `2fed463`).
+  - PR #30 is green with the exact versions (run 47410118416 on `2fed463`); it is not deployed.
+- **Status.** Deployed: the line-ending fixes, the CI image check, the deploy script and the health
+  check (PR #28, release `34197ce`). Pending: the exact server versions (PR #30).
 - **Lesson.** Deployments must be built from an exact, clean commit with pinned dependencies, and
   checked automatically before and after. A rollback must not depend on old deployments still
   existing.
@@ -447,7 +461,7 @@ built.
 |---|---|---|
 | Real Claude output broke the Architect | Real wording differed from hand-written samples: 7, then 8 unmapped messages, and one crash on repeated button text | Mapping rules and v0.3.1 (`d46a166`); tests replay the real outputs; 0 unmapped |
 | Frontend and backend did not match | The frontend sent `idea`, the backend expected `prompt`; approval ignored its body | PR #5, PR #9; `tests/test_api_alignment.py` |
-| Clarification button stuck on "Sending…" (2026-12-04) | `POST /answers` succeeded (200, answers saved), but the mock asked again and the screen released the button only on failure | **PR #30 (pending):** the state is always released; an explanation is shown; Arabic errors. The browser test failed in CI before (run [47407764558](https://github.com/lolo67fa/bunyan-ai/actions/runs/47407764558)) and passed after ([47409302714](https://github.com/lolo67fa/bunyan-ai/actions/runs/47409302714)) |
+| Clarification button stuck on "Sending…" (2026-12-04) | `POST /answers` succeeded (200, answers saved), but the mock asked again and the screen released the button only on failure | **PR #30 (CI-verified; not merged or deployed):** the state is always released; an explanation is shown; Arabic errors. The browser test failed in CI before (run [47407764558](https://github.com/lolo67fa/bunyan-ai/actions/runs/47407764558)) and passed after ([47409302714](https://github.com/lolo67fa/bunyan-ai/actions/runs/47409302714)) |
 | Paid AI on a public site | SDK retries, fallbacks and only a daily cap | One request per analysis; guest mode refuses a paid analyst; access codes; $5 lifetime ledger, fail-closed |
 | Safari showed raw JSON | Homepage loads without a cookie used up the new-guest budget (429) | The site always loads; Arabic error page; UTF-8 JSON (`858ce45`, `7619e18`) |
 
@@ -491,7 +505,7 @@ site; **Paid** = real Claude request; **Sim.** = simulated model; **Rec.** = rec
 
 | ID | What was tested | Expected | Actual observed | Status | Root cause (if failed) | Fix or lesson | Evidence |
 |---|---|---|---|---|---|---|---|
-| E01 | Arabic CRUD generation (CI, Browser, Live) | `completed`, QA 8/8, RTL app | Arabic inventory 8/8 in CI; live booking app 8/8, preview `verified` | Pass | — | Arabic validation wording needed its own mapping | CI `[arabic-inventory]`; live `d55e440f` |
+| E01 | Arabic CRUD generation (CI, Browser, Live) | `completed`, QA 8/8, RTL app | Arabic inventory 8/8 in CI; live Arabic booking app `d55e440f` 8/8, preview `verified` ([log](https://github.com/lolo67fa/bunyan-ai/blob/09ec6cc4ea0adfb502d4be273b2f543ec6ab9430/docs/final/img/screens/capture-log.json)) | Pass | — | Arabic validation wording needed its own mapping | CI `[arabic-inventory]`; live `d55e440f` |
 | E02 | English CRUD generation (CI, Browser) | QA 8/8, ZIP equals the stored files | Task manager and appointment booking 8/8 | Pass | — | One pipeline serves both languages | CI `[english-task-manager]`, `[appointment-booking]` |
 | E03 | Clarification, then review (Live) | Answers saved; review reached | Suggested type answered → requirements ready | Pass | — | The mock understands only its suggested types | Figures 1.3, 1.4 |
 | E04 | Approval workflow validation (CI) | Invalid bodies → 422, state unchanged | As expected | Pass | — | Typed request models | `tests/test_api_alignment.py` |
@@ -501,10 +515,10 @@ site; **Paid** = real Claude request; **Sim.** = simulated model; **Rec.** = rec
 | E08 | Preview for guests (Live) | The app renders in the preview | Blank: only "BUNYAN AI" and a 16×6 button | **Fail → fixed** | Sandbox plus `SameSite=Lax` cookie (§4.1) | Self-contained preview; preview check | PR #27; run 46925883960 |
 | E09 | Guest isolation and CSRF (CI, Live) | Other guests get 404; cross-site write 403 | 404/404/404 and 403 | Pass | — | Owner check per route | Smoke test on `09be9b53` |
 | E10 | ZIP download and `localStorage` (Live, Browser) | All files; app works from disk | 10 files; record kept after reload | Pass | — | — | Figure 1.13 |
-| E11 | Clarification with a free answer (Live, then CI) | Button released; reason shown | Stuck on "Sending…" | **Fail → fixed in PR #30** | Loading state released only on failure | `finally` plus an explanation; browser test | Runs 47407764558 → 47409302714 |
+| E11 | Clarification with a free answer (Live, then CI) | Button released; reason shown | Stuck on "Sending…" | **Fail → fix pending** (PR #30) | Loading state released only on failure | `finally` plus an explanation; browser test | Runs 47407764558 → 47409302714 |
 | E12 | Deploy from a Windows checkout (Live) | Container starts | Crashed (`f766f385`) | **Fail → fixed** | CRLF entrypoint (§4.2) | `.gitattributes`, Dockerfile guard, deploy script | PR #28; `docs/deploy/RELEASES.md` |
 | E13 | Docker image start, including a CRLF entrypoint (CI) | `/health` 200; full journey | 12/12; CRLF image starts | Pass | — | Defence in depth | Job `docker-image` |
-| E14 | CI after a new FastAPI release (CI) | Tests pass | Every request 500 | **Fail → fixed in PR #30** | Unpinned `fastapi` / `opentelemetry-api` | `backend/requirements-server.txt` | Run 47405620760 |
+| E14 | CI after a new FastAPI release (CI) | Tests pass | Every request 500 | **Fail → fix pending** (PR #30) | Unpinned `fastapi` / `opentelemetry-api` | `backend/requirements-server.txt` | Run 47405620760 |
 | E15 | $5 lifetime budget (Sim.) | Refused at $5; survives restart; no overspend | 22 tests pass | Pass (in code) | — | Not active in production | `tests/test_llm_budget.py` |
 
 ### 4.7 Results summary
@@ -514,7 +528,9 @@ site; **Paid** = real Claude request; **Sim.** = simulated model; **Rec.** = rec
   English.
 - **Real model:** 5 paid requests, all schema-valid. One real output completed the whole pipeline
   with QA 8/8.
-- **Failures were found and fixed, with tests that failed first:** E07, E08, E11, E12 and E14.
+- **Failures found, each with a test that failed first:**
+  - fixed and deployed: E07, E08 and E12;
+  - fixed and verified in CI, but pending merge and deployment (PR #30): E11 and E14.
 - **Not proven:** a user study, model comparisons, timing studies, and a paid AI repair run.
 
 ## 5. Team Contributions and Project Links
@@ -544,7 +560,7 @@ Claude Code, an AI coding tool, was used by the lead. It is a tool, not a team m
 | Live platform | [bunyan-production-dfa4e72b.up.railway.app](https://bunyan-production-dfa4e72b.up.railway.app) |
 | README (setup, run, test) | [README.md](https://github.com/lolo67fa/bunyan-ai/blob/main/README.md) |
 | PRD and technical documentation | [BUNYAN-PRD.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/BUNYAN-PRD.md) · [BUNYAN-TECHNICAL-DOCUMENTATION.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/BUNYAN-TECHNICAL-DOCUMENTATION.md) |
-| Diagram sources | [docs/final/src/diagrams.py](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/final/src/diagrams.py) |
+| Diagram sources | [docs/final/src/diagrams.py](https://github.com/lolo67fa/bunyan-ai/blob/f891a87aaf8d09d6c9ec7414993c41be15b8ec14/docs/final/src/diagrams.py) |
 | Testing evidence | [CI runs](https://github.com/lolo67fa/bunyan-ai/actions) · [preview fix report](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/fixes/preview-blank-guest-mode.md) |
 | Deployment runbook and releases | [DEPLOY-RUNBOOK.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/DEPLOY-RUNBOOK.md) · [RELEASES.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/deploy/RELEASES.md) |
 | Demo video | [Watch the demo on Google Drive](https://drive.google.com/file/d/1SSKTCSMvHQsBlkDPmS0P_UUBFXyvuWCb/view?usp=drivesdk) (provided by the team) |
@@ -559,7 +575,7 @@ Claude Code, an AI coding tool, was used by the lead. It is a tool, not a team m
 | [#22](https://github.com/lolo67fa/bunyan-ai/pull/22), [#23](https://github.com/lolo67fa/bunyan-ai/pull/23) | Secure AI capabilities; $5 lifetime budget | Ghala |
 | [#27](https://github.com/lolo67fa/bunyan-ai/pull/27) | Blank preview fix and preview verification | Ghala |
 | [#28](https://github.com/lolo67fa/bunyan-ai/pull/28) | Deployment hardening (CRLF, CI image, deploy and rollback) | Ghala |
-| [#30](https://github.com/lolo67fa/bunyan-ai/pull/30) | Clarification fix and pinned versions (**open**) | Ghala |
+| [#30](https://github.com/lolo67fa/bunyan-ai/pull/30) | Clarification fix and exact server versions (**open**: CI-verified, not merged or deployed) | Ghala |
 
 ## Appendix A: Evidence index
 
@@ -571,5 +587,5 @@ Claude Code, an AI coding tool, was used by the lead. It is a tool, not a team m
 | Clarification bug: failing before / passing after | [47407764558](https://github.com/lolo67fa/bunyan-ai/actions/runs/47407764558) / [47409302714](https://github.com/lolo67fa/bunyan-ai/actions/runs/47409302714); latest PR #30 commit green: [47410118416](https://github.com/lolo67fa/bunyan-ai/actions/runs/47410118416) |
 | Live releases | `09be9b53` (`34197ce`, current), `d3730193` (`8afcef3`), `f766f385` (crashed): [RELEASES.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/deploy/RELEASES.md) |
 | Paid Claude runs | GitHub Actions runs 42211456095, 44716341099, 44725920842, 44769184001 ([AI-RELEASE-PLAN.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/AI-RELEASE-PLAN.md)) |
-| Screenshots in §1.11 | Live "Booking Manager" project, 2026-12-08 21:18 UTC; capture log in `docs/final/img/screens/capture-log.json` |
+| Screenshots in §1.11 | Live "Task Manager" project `d4fc313c`, 2026-12-08 (QA run 21:50 UTC): [capture-log.json](https://github.com/lolo67fa/bunyan-ai/blob/f891a87aaf8d09d6c9ec7414993c41be15b8ec14/docs/final/img/screens/capture-log.json) |
 | Demo video | [Google Drive](https://drive.google.com/file/d/1SSKTCSMvHQsBlkDPmS0P_UUBFXyvuWCb/view?usp=drivesdk) |

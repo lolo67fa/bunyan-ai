@@ -56,6 +56,7 @@ tr:nth-child(even) td { background: #fcfbff; }
 table.kv td:first-child { width: 26%; font-weight: 600; color: var(--ink); }
 table.kv th { display: none; }
 .wide-page { page: wide; }
+.keep { break-inside: avoid; }
 .diagram-page { page: diagram; }
 .diagram-page h2 { margin-bottom: 2mm; } .diagram-page h3 { margin: 1mm 0 1mm; }
 .diagram-page figure { margin: 0; } .diagram-page figure.diagram img { width: 100%; max-height: 158mm; object-fit: contain; }
@@ -188,6 +189,8 @@ def body_html(pages=None):
     # tables with 7+ columns go on a landscape page together with their heading and legend
     def wide(m):
         return f'<div class="wide-page">{m.group(0)}</div>'
+    # the automated-results table and its source line stay on one page
+    out = re.sub(r'<h3 id="45-[^"]*">.*?</table>\s*<p>Source:.*?</p>', lambda m: f'<div class="keep">{m.group(0)}</div>', out, count=1, flags=re.S)
     out = re.sub(r'<h3 id="46-experiments">.*?</table>', lambda m: wide(m).replace("<table>", '<table class="exp">', 1), out, flags=re.S)
     out = re.sub(r'<h2 id="5-[^"]*">.*?</table>', lambda m: wide(m).replace("<table>", '<table class="team">', 1), out, count=1, flags=re.S)
     # each diagram gets its own landscape page, with its heading
