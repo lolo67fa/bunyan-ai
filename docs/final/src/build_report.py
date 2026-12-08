@@ -98,7 +98,7 @@ def cover():
     logo = (REPO / "frontend/brand/logo/bunyan-mark-dark.svg").read_text(encoding="utf-8")
     logo = re.sub(r"<\?xml[^>]*>", "", logo)
     team = "".join(f"<div><b>{html.escape(n)}</b><span>{html.escape(r)}</span></div>" for n, r in TEAM)
-    return f"""<section class="cover"><div class="brand">{logo}<span>BUNYAN AI · <bdi lang="ar">بُنيان</bdi></span></div>
+    return f"""<section class="cover"><div class="brand">{logo}<span>BUNYAN AI</span></div>
 <h1>From an idea to a tested web application, with five AI agents</h1>
 <p class="sub">Final project report: product requirements, system architecture and AI workflow, technology decisions,
 challenges, testing and results, team contributions and links.</p><div class="rule"></div>

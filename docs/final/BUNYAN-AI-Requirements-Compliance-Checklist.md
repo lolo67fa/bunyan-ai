@@ -65,7 +65,7 @@ Status key: **Done** = present in the PDF and checked page by page; **Not includ
 | Purple and white Bunyan identity, title page, contents with page numbers | Done |
 | Page numbers on every page after the cover | Done |
 | Clickable links (35 internal contents links, external links to GitHub, CI runs and the live site) | Done; every external link checked on 2026-12-09 |
-| Screenshots from real platform interactions (mock mode, no paid AI) | Done; capture log in `img/screens/capture-log.json` |
+| Screenshots from real platform interactions (mock mode, no paid AI), English idea and English output | Done; capture log in `img/screens/capture-log.json`. The platform interface itself is Arabic-only (English is "coming soon" in its settings), so its menus appear in Arabic |
 | Appendices (evidence index, glossary) | Done |
 | Every page inspected visually | Done |
 
@@ -86,3 +86,4 @@ Status key: **Done** = present in the PDF and checked page by page; **Not includ
 
 - The `src/diagrams.py` link in the PDF points to `main`, so it opens only after this documentation PR is merged.
 - The demo video was not produced (see above).
+- The report text is English throughout; only the platform's own menus in the screenshots are Arabic.

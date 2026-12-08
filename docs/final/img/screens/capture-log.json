@@ -1,34 +1,30 @@
 {
- "project_id": "d55e440f-924f-4c80-b6e0-97b9decfc516",
- "status": "completed",
+ "site": "https://bunyan-production-dfa4e72b.up.railway.app",
+ "analyst": "mock (free)",
+ "idea_language": "en",
+ "idea": "I want an app to record student attendance in my class: add a student and mark them present or absent",
+ "clarification_answer": {
+  "Q-1": "Appointments",
+  "Q-2": "Student name, date, time, status"
+ },
+ "qa_run": {
+  "started_at": "2026-12-08T21:18:09.872Z",
+  "finished_at": "2026-12-08T21:18:15.308Z"
+ },
  "qa": {
   "status": "passed",
-  "attempt": 0,
-  "failed_checks": [],
-  "skipped_checks": [],
-  "warnings": [
-   "Required fields with a default are pre-filled, so empty-input checks do not leave them empty: status"
-  ],
-  "preview": {
-   "status": "verified",
-   "problems": []
-  }
+  "passed": 8,
+  "total": 8,
+  "failed": []
  },
- "metrics": {
-  "pass_rate": 1,
-  "checks_passed": 8,
-  "checks_total": 8,
-  "checks_failed": 0,
-  "checks_skipped": 0,
-  "checks_not_run": 0,
-  "run_time_seconds": 7.6
- },
+ "repairs": "passed",
+ "preview_check": "verified",
  "app": {
-  "name": "إدارة الحجوزات",
-  "description": "تطبيق ويب بسيط لإضافة الحجوزات وعرضها وتعديل مواعيدها وإلغائها مع اسم العميل والتاريخ والوقت والحالة.",
+  "name": "Booking Manager",
+  "description": "A simple web app to add, view, edit and cancel bookings with the customer's name, date, time and status.",
   "target_users": [
-   "أصحاب الأعمال الصغيرة",
-   "موظفو الاستقبال"
+   "Small business owners",
+   "Receptionists"
   ]
  },
  "preview_rows_created": 2,
@@ -44,5 +40,6 @@
   "risks.md",
   "test_report.json"
  ],
- "zip_rows_after_reload": 1
+ "zip_rows_after_reload": 1,
+ "note": "The platform interface is Arabic-only; the idea and all generated content are English."
 }

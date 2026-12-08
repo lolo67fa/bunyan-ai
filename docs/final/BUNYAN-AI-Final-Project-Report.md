@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| **Name** | BUNYAN AI (<bdi lang="ar">بُنيان</bdi>, "structure, building") |
+| **Name** | BUNYAN AI (Bunyan: "structure" or "building") |
 | **What it is** | A multi-agent AI platform that turns an idea, written in Arabic or English, into a working, tested CRUD web application |
 | **Team** | Six members, Tuwaiq Club, King Saud University; lead: Ghala Alshreef |
 | **Repository** | [github.com/lolo67fa/bunyan-ai](https://github.com/lolo67fa/bunyan-ai) |
@@ -187,13 +187,16 @@ The analyst flags these requests, and the Architect refuses multi-entity designs
 
 ### 1.11 Expected user journey (real screenshots from the live site)
 
-Every figure below was captured from the live site on 2026-12-08 in Chromium. It shows a real guest
-journey with the free mock analyst: project `d55e440f-924f-4c80-b6e0-97b9decfc516`, which completed
-with QA 8/8 and preview `verified`.
+Every figure below was captured from the live site on 2026-12-08 (21:18 UTC) in Chromium. It shows a
+real guest journey with the free mock analyst and an idea written in English. The project, "Booking
+Manager", completed with QA 8/8 and preview `verified` (from the downloaded `test_report.json` and
+`preview_check.json`). The platform's own interface is Arabic-only today; English is listed as
+"coming soon" in its settings. Everything the agents produced (questions, requirements, plan, app) is
+in English.
 
-![Figure 1.1: Homepage (Arabic, Riyadh theme)](img/screens/01-home.jpg)
+![Figure 1.1: Homepage (Riyadh theme)](img/screens/01-home.jpg)
 
-![Figure 1.2: A new idea in Arabic: a student attendance app](img/screens/02-new-idea.jpg)
+![Figure 1.2: A new idea in English: a student attendance app](img/screens/02-new-idea.jpg)
 
 ![Figure 1.3: The Business Analyst asks blocking clarification questions](img/screens/03-clarification.jpg)
 
@@ -218,7 +221,7 @@ with QA 8/8 and preview `verified`.
 ![Figure 1.13: The downloaded ZIP opened from disk; the record survives a reload (localStorage)](img/screens/13-zip-standalone.jpg)
 
 The free mock analyst recognises the record types it suggests (tasks, products / inventory,
-appointments). So, for the attendance idea above, the user chose "المواعيد" (appointments), and the
+appointments). So, for the attendance idea above, the user chose "Appointments", and the
 generated app is a booking manager. A free answer the mock cannot map brings the same questions back;
 §4.3 explains this.
 
@@ -233,7 +236,7 @@ generated app is a booking manager. A free answer the mock cannot map brings the
   - 8 fixed QA checks, not one test per acceptance criterion.
 - **The AI repair strategy has never run with a paid request** (experimental, off).
 - **Pending PR #30** (green in CI, waiting for approval):
-  - the clarification button that stayed on "جاري الإرسال…" (§4.3);
+  - the clarification button that stayed on "Sending…" (§4.3);
   - pinned server versions after a FastAPI release broke every request in CI (§4.2).
 
   The live site does not have these changes yet.
@@ -440,7 +443,7 @@ built.
 |---|---|---|
 | Real Claude output broke the Architect | Real wording differed from hand-written samples: 7, then 8 unmapped messages, and one crash on repeated button text | Mapping rules and v0.3.1 (`d46a166`); tests replay the real outputs; 0 unmapped |
 | Frontend and backend did not match | The frontend sent `idea`, the backend expected `prompt`; approval ignored its body | PR #5, PR #9; `tests/test_api_alignment.py` |
-| Clarification stuck on "جاري الإرسال…" (2026-12-04) | `POST /answers` succeeded (200, answers saved), but the mock asked again and the screen released the button only on failure | **PR #30 (pending):** the state is always released; an explanation is shown; Arabic errors. The browser test failed in CI before (run [47407764558](https://github.com/lolo67fa/bunyan-ai/actions/runs/47407764558)) and passed after ([47409302714](https://github.com/lolo67fa/bunyan-ai/actions/runs/47409302714)) |
+| Clarification button stuck on "Sending…" (2026-12-04) | `POST /answers` succeeded (200, answers saved), but the mock asked again and the screen released the button only on failure | **PR #30 (pending):** the state is always released; an explanation is shown; Arabic errors. The browser test failed in CI before (run [47407764558](https://github.com/lolo67fa/bunyan-ai/actions/runs/47407764558)) and passed after ([47409302714](https://github.com/lolo67fa/bunyan-ai/actions/runs/47409302714)) |
 | Paid AI on a public site | SDK retries, fallbacks and only a daily cap | One request per analysis; guest mode refuses a paid analyst; access codes; $5 lifetime ledger, fail-closed |
 | Safari showed raw JSON | Homepage loads without a cookie used up the new-guest budget (429) | The site always loads; Arabic error page; UTF-8 JSON (`858ce45`, `7619e18`) |
 
@@ -494,7 +497,7 @@ site; **Paid** = real Claude request; **Sim.** = simulated model; **Rec.** = rec
 | E08 | Preview for guests (Live) | The app renders in the preview | Blank: only "BUNYAN AI" and a 16×6 button | **Fail → fixed** | Sandbox plus `SameSite=Lax` cookie (§4.1) | Self-contained preview; preview check | PR #27; run 46925883960 |
 | E09 | Guest isolation and CSRF (CI, Live) | Other guests get 404; cross-site write 403 | 404/404/404 and 403 | Pass | — | Owner check per route | Smoke test on `09be9b53` |
 | E10 | ZIP download and `localStorage` (Live, Browser) | All files; app works from disk | 10 files; record kept after reload | Pass | — | — | Figure 1.13 |
-| E11 | Clarification with a free answer (Live, then CI) | Button released; reason shown | Stuck on "جاري الإرسال…" | **Fail → fixed in PR #30** | Loading state released only on failure | `finally` plus an explanation; browser test | Runs 47407764558 → 47409302714 |
+| E11 | Clarification with a free answer (Live, then CI) | Button released; reason shown | Stuck on "Sending…" | **Fail → fixed in PR #30** | Loading state released only on failure | `finally` plus an explanation; browser test | Runs 47407764558 → 47409302714 |
 | E12 | Deploy from a Windows checkout (Live) | Container starts | Crashed (`f766f385`) | **Fail → fixed** | CRLF entrypoint (§4.2) | `.gitattributes`, Dockerfile guard, deploy script | PR #28; `docs/deploy/RELEASES.md` |
 | E13 | Docker image start, including a CRLF entrypoint (CI) | `/health` 200; full journey | 12/12; CRLF image starts | Pass | — | Defence in depth | Job `docker-image` |
 | E14 | CI after a new FastAPI release (CI) | Tests pass | Every request 500 | **Fail → fixed in PR #30** | Unpinned `fastapi` / `opentelemetry-api` | `backend/requirements-server.txt` | Run 47405620760 |
@@ -563,7 +566,7 @@ Claude Code, an AI coding tool, was used by the lead. It is a tool, not a team m
 | Clarification bug: failing before / passing after | [47407764558](https://github.com/lolo67fa/bunyan-ai/actions/runs/47407764558) / [47409302714](https://github.com/lolo67fa/bunyan-ai/actions/runs/47409302714) |
 | Live releases | `09be9b53` (`34197ce`, current), `d3730193` (`8afcef3`), `f766f385` (crashed): [RELEASES.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/deploy/RELEASES.md) |
 | Paid Claude runs | GitHub Actions runs 42211456095, 44716341099, 44725920842, 44769184001 ([AI-RELEASE-PLAN.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/AI-RELEASE-PLAN.md)) |
-| Screenshots in §1.11 | Live project `d55e440f-924f-4c80-b6e0-97b9decfc516`, 2026-12-08; capture log in `docs/final/img/screens/capture-log.json` |
+| Screenshots in §1.11 | Live "Booking Manager" project, 2026-12-08 21:18 UTC; capture log in `docs/final/img/screens/capture-log.json` |
 
 ## Appendix B: Glossary
 
@@ -572,4 +575,4 @@ Claude Code, an AI coding tool, was used by the lead. It is a tool, not a team m
 - **Preview check:** renders the preview exactly as served and checks the UI and CRUD in Chromium.
 - **Repair loop:** at most two deterministic repairs (`restore_from_contracts`), re-tested only
   after a real change.
-- **<bdi lang="ar">بُنيان</bdi> (Bunyan):** "structure" or "building", the project's name.
+- **Bunyan:** an Arabic word for "structure" or "building", the project's name.
