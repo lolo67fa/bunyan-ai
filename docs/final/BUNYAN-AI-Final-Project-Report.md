@@ -573,12 +573,3 @@ Claude Code, an AI coding tool, was used by the lead. It is a tool, not a team m
 | Paid Claude runs | GitHub Actions runs 42211456095, 44716341099, 44725920842, 44769184001 ([AI-RELEASE-PLAN.md](https://github.com/lolo67fa/bunyan-ai/blob/main/docs/AI-RELEASE-PLAN.md)) |
 | Screenshots in §1.11 | Live "Booking Manager" project, 2026-12-08 21:18 UTC; capture log in `docs/final/img/screens/capture-log.json` |
 | Demo video | [Google Drive](https://drive.google.com/file/d/1SSKTCSMvHQsBlkDPmS0P_UUBFXyvuWCb/view?usp=drivesdk) |
-
-## Appendix B: Glossary
-
-- **Mock analyst:** the free, deterministic Business Analyst used on the public site.
-- **Protected LLM mode:** real Claude analysis for invited testers with access codes; off.
-- **Preview check:** renders the preview exactly as served and checks the UI and CRUD in Chromium.
-- **Repair loop:** at most two deterministic repairs (`restore_from_contracts`), re-tested only
-  after a real change.
-- **Bunyan:** an Arabic word for "structure" or "building", the project's name.

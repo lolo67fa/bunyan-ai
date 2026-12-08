@@ -1,6 +1,6 @@
 # BUNYAN AI — Final Submission: Requirements Compliance Checklist
 
-Deliverable: [BUNYAN-AI-Final-Project-Report.pdf](BUNYAN-AI-Final-Project-Report.pdf) (26 pages, A4; the two diagrams, the experiments table and the team table are on landscape pages so that every label and cell stays readable). Project status in the report was verified on 2026-12-09.
+Deliverable: [BUNYAN-AI-Final-Project-Report.pdf](BUNYAN-AI-Final-Project-Report.pdf) (25 pages, A4; the two diagrams, the experiments table and the team table are on landscape pages so that every label and cell stays readable). Project status in the report was verified on 2026-12-09.
 Editable source: [BUNYAN-AI-Final-Project-Report.md](BUNYAN-AI-Final-Project-Report.md), built with
 [`src/build_report.py`](src/build_report.py); the diagrams come from [`src/diagrams.py`](src/diagrams.py).
 
@@ -67,7 +67,7 @@ Status key: **Done** = present in the PDF and checked page by page; **Not includ
 | Page numbers on every page after the cover | Done |
 | Clickable links (35 internal contents links, external links to GitHub, CI runs and the live site) | Done; every external link checked on 2026-12-09 |
 | Screenshots from real platform interactions (mock mode, no paid AI), English idea and English output | Done; capture log in `img/screens/capture-log.json`. The platform interface itself is Arabic-only (English is "coming soon" in its settings), so its menus appear in Arabic |
-| Appendices (evidence index, glossary) | Done |
+| Appendix (evidence index) | Done |
 | Every page inspected visually | Done |
 
 ## Demo video
