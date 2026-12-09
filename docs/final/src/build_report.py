@@ -6,7 +6,6 @@ Needs Python with `markdown` and `pypdf`, and Microsoft Edge or Chrome (headless
 Two passes: the first finds the page of every section, the second writes them into the contents.
 """
 import argparse
-import base64
 import html
 import re
 import shutil
@@ -29,6 +28,7 @@ CSS = """
 @page { size: A4; margin: 17mm 15mm 19mm;
   @bottom-left { content: "BUNYAN AI · Final Project Report"; font: 8pt 'IBM Plex Sans', sans-serif; color: #8a83a8; }
   @bottom-right { content: counter(page); font: 600 8.5pt 'IBM Plex Sans', sans-serif; color: #5b3fa8; } }
+@page diagram { size: A4 landscape; margin: 12mm 15mm 16mm; }
 @page cover { margin: 0; @bottom-left { content: none } @bottom-right { content: none } }
 :root { --ink:#17123a; --text:#3b3560; --muted:#676184; --acc:#5b3fa8; --lav:#ece8f8; --line:#e2dcf3; --soft:#f7f5fd; }
 * { box-sizing: border-box; }
@@ -62,10 +62,9 @@ table.kv th { display: none; }
 .affil p { margin: 0; line-height: 1.65; color: var(--ink); }
 .affil .lead-by { margin-top: 2.5mm; color: var(--muted); font-size: 8.6pt; text-transform: uppercase; letter-spacing: .6px; }
 .affil .name { font-size: 11pt; font-weight: 600; color: var(--ink); }
-.diagram-page { break-after: page; }
-.diagram-page + * { break-before: page; }
-.diagram-page h3 { margin: 1mm 0 2mm; } .diagram-start { break-before: page; }
-.diagram-page figure { margin: 0; } .diagram-page figure.diagram img { display: block; margin: 0 auto; height: 222mm; max-height: none; width: auto; max-width: 100%; }
+.diagram-page { page: diagram; }
+.diagram-page h2 { margin-bottom: 2mm; } .diagram-page h3 { margin: 0 0 2mm; }
+.diagram-page figure { margin: 0; } .diagram-page figure.diagram img { display: block; margin: 0 auto; width: 100%; height: auto; max-height: 150mm; object-fit: contain; }
 .diagram-page figcaption { margin-top: 2mm; }
 .wide-page table { font-size: 8.1pt; line-height: 1.4; table-layout: fixed; }
 .wide-page td, .wide-page th { padding: 1.15mm 1.5mm; }
@@ -169,16 +168,6 @@ bunyan-production-dfa4e72b.up.railway.app</div>
 <div class="team">{team}</div></div></section>"""
 
 
-def rotated_svg(path):
-    """The diagram turned a quarter turn (counter-clockwise), as a data URI, so it fills a portrait page."""
-    svg = path.read_text(encoding="utf-8")
-    m = re.search(r'viewBox="0 0 (\d+) (\d+)"', svg)
-    w, h = int(m.group(1)), int(m.group(2))
-    wrapped = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {h} {w}" width="{h}" height="{w}">'
-               f'<g transform="translate(0 {w}) rotate(-90)">{svg}</g></svg>')
-    return "data:image/svg+xml;base64," + base64.b64encode(wrapped.encode("utf-8")).decode("ascii")
-
-
 def body_html(pages=None):
     text = SOURCE.read_text(encoding="utf-8")
     text = re.sub(r"^# .*\n", "", text, count=1)
@@ -195,8 +184,6 @@ def body_html(pages=None):
     def fig(m):
         src, alt = m.group(2), html.unescape(m.group(1))
         cls = "diagram" if src.endswith(".svg") else "shot"
-        if cls == "diagram":
-            src = rotated_svg(FINAL / src)
         return f'<figure class="{cls}"><img src="{src}" alt="{html.escape(alt)}"><figcaption>{html.escape(alt)}</figcaption></figure>'
     out = re.sub(r'<p><img alt="([^"]*)" src="([^"]+)" ?/?></p>', fig, out)
     # screenshots two per row
@@ -213,12 +200,11 @@ def body_html(pages=None):
     out = re.sub(r'<h3 id="45-[^"]*">.*?</table>\s*<p>Source:.*?</p>', lambda m: f'<div class="keep">{m.group(0)}</div>', out, count=1, flags=re.S)
     out = re.sub(r'<h3 id="46-experiments">.*?</table>', lambda m: wide(m).replace("<table>", '<table class="exp">', 1), out, flags=re.S)
     out = re.sub(r'<h2 id="5-[^"]*">.*?</table>', lambda m: wide(m).replace("<table>", '<table class="team">', 1), out, count=1, flags=re.S)
-    # each diagram gets its own portrait page (turned a quarter turn), with its heading
+    # each diagram gets its own landscape page, upright, with its heading
     def diagram(m):
         return f'<div class="diagram-page">{m.group(0)}</div>'
     out = re.sub(r'<h2 id="2-[^"]*">.*?<figure class="diagram">.*?</figure>', diagram, out, count=1, flags=re.S)
     out = re.sub(r'<h3 id="22-[^"]*">.*?<figure class="diagram">.*?</figure>', diagram, out, count=1, flags=re.S)
-    out = out.replace('<div class="diagram-page"><h3 id="22-', '<div class="diagram-page diagram-start"><h3 id="22-', 1)
     out = re.sub(r'<h2 id="(\d)-', lambda m: f'<h2 id="{m.group(1)}-', out)
     # contents from the headings
     heads = re.findall(r'<h([23]) id="([^"]+)">(.*?)</h\1>', out)

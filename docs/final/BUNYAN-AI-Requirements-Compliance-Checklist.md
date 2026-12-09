@@ -1,6 +1,6 @@
 # BUNYAN AI — Final Submission: Requirements Compliance Checklist
 
-Deliverable: [BUNYAN-AI-Final-Project-Report.pdf](BUNYAN-AI-Final-Project-Report.pdf) (24 pages, every page A4 portrait for a consistent layout; each diagram fills its own page, turned a quarter turn so every label stays readable). Project status in the report was verified on 2026-12-09.
+Deliverable: [BUNYAN-AI-Final-Project-Report.pdf](BUNYAN-AI-Final-Project-Report.pdf) (24 pages, A4 portrait throughout, except the two diagrams: each is upright on its own landscape page so that every label stays readable). Project status in the report was verified on 2026-12-09.
 Editable source: [BUNYAN-AI-Final-Project-Report.md](BUNYAN-AI-Final-Project-Report.md), built with
 [`src/build_report.py`](src/build_report.py); the diagrams come from [`src/diagrams.py`](src/diagrams.py).
 
@@ -27,8 +27,8 @@ Status key: **Done** = present in the PDF and checked page by page; **Not includ
 
 | Requirement | Status | Where |
 |---|---|---|
-| Diagram A: system architecture, with explanation | Done | §2.1 (Figure 2.1 on its own full page, "In plain words", component table) |
-| Diagram B: AI workflow including clarification, approval, repair and failure paths, with explanation | Done | §2.2 (Figure 2.2 on its own full page, step list, state table) |
+| Diagram A: system architecture, with explanation | Done | §2.1 (Figure 2.1 upright on its own landscape page, "In plain words", component table) |
+| Diagram B: AI workflow including clarification, approval, repair and failure paths, with explanation | Done | §2.2 (Figure 2.2 upright on its own landscape page, step list, state table) |
 | Where a language model is used and where it is not | Done | §2.3 |
 
 ## 3. Tech Stack and Engineering Decisions
