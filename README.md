@@ -25,6 +25,12 @@
 > real-LLM evidence, test results, limitations, team contributions, rollback). Arabic user guide:
 > [docs/user-guide-ar.md](docs/user-guide-ar.md). Deployment and security: [DEPLOY.md](DEPLOY.md).
 >
+> **Final project report (single PDF):**
+> [BUNYAN-AI-Final-Project-Report.pdf](docs/final/BUNYAN-AI-Final-Project-Report.pdf)
+> ([editable source](docs/final/BUNYAN-AI-Final-Project-Report.md),
+> [compliance checklist](docs/final/BUNYAN-AI-Requirements-Compliance-Checklist.md)) ·
+> [Demo video](https://drive.google.com/file/d/1SSKTCSMvHQsBlkDPmS0P_UUBFXyvuWCb/view?usp=drivesdk).
+>
 > **Project documentation for evaluation:**
 > [Submission summary](docs/BUNYAN-SUBMISSION-SUMMARY.md) (all five sections, compliance checklist,
 > [PDF](docs/BUNYAN-SUBMISSION-SUMMARY.pdf)) ·

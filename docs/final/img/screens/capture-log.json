@@ -1,0 +1,61 @@
+{
+ "site": "https://bunyan-production-dfa4e72b.up.railway.app",
+ "analyst": "mock (free); no paid AI",
+ "browser": "headless Microsoft Edge (Chromium) over CDP",
+ "idea": "I want a simple app to organise my work and keep track of what I still need to finish",
+ "clarification_answers": {
+  "Q-1": "Tasks",
+  "Q-2": "Title, due date, priority, status"
+ },
+ "qa_run": {
+  "started_at": "2026-12-08T21:50:09.806Z",
+  "finished_at": "2026-12-08T21:50:15.762Z"
+ },
+ "project_id": "d4fc313c-216a-476a-b44a-96605d3fd64e",
+ "status": "completed",
+ "qa": {
+  "status": "passed",
+  "attempt": 0,
+  "failed_checks": [],
+  "skipped_checks": [],
+  "warnings": [
+   "Required fields with a default are pre-filled, so empty-input checks do not leave them empty: priority, status"
+  ],
+  "preview": {
+   "status": "verified",
+   "problems": []
+  }
+ },
+ "metrics": {
+  "pass_rate": 1,
+  "checks_passed": 8,
+  "checks_total": 8,
+  "checks_failed": 0,
+  "checks_skipped": 0,
+  "checks_not_run": 0,
+  "run_time_seconds": 7
+ },
+ "app": {
+  "name": "Task Manager",
+  "description": "A single-user web app to create, track, update and delete personal tasks with due dates, priority and status.",
+  "target_users": [
+   "Students",
+   "Individual professionals"
+  ]
+ },
+ "preview_rows_created": 2,
+ "zip_files": [
+  "app/app.js",
+  "app/index.html",
+  "app/style.css",
+  "architecture.json",
+  "preview_check.json",
+  "project_plan.md",
+  "repair_history.json",
+  "requirements.json",
+  "risks.md",
+  "test_report.json"
+ ],
+ "zip_rows_after_reload": 1,
+ "note": "The platform interface is Arabic-only; the idea, questions, requirements, plan and generated app are English."
+}
