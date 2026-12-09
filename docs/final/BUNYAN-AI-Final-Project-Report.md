@@ -546,6 +546,15 @@ site; **Paid** = real Claude request; **Sim.** = simulated model; **Rec.** = rec
 | **Jood** (`jood-sys`) | Project Manager agent and frontend | Website, identity, planning agent | The React frontend with a mock API, API alignment, the visual identity and Riyadh theme, the Project Manager agent (`project_plan.md`, `risks.md`) | PRs #3, #9, #12, #14; `git blame` of `frontend/src`, `backend/agents/project_manager` |
 | **Alanoud** (`alanoudalsaab07`) | Backend API | Server foundation | The FastAPI application, Pydantic API contracts, JSON storage, the analyst endpoint, approval and answers validation, the first CI pipeline | PR #5 (14 commits, e.g. `19eb78c`, `fc3bfef`, `00a3a4a`); `git blame` of `backend/schemas` |
 
+<div class="affil">
+<h4>Project Affiliation &amp; Leadership</h4>
+<p>Developed within the Artificial Intelligence Track<br>
+Tuwaiq Club – King Saud University<br>
+Supported by Tuwaiq Academy</p>
+<p class="lead-by">Under the Leadership of:</p>
+<p class="name">Meshal Alrashed</p>
+</div>
+
 **Changes of responsibility.** The orchestrator and most backend integration were first assigned to
 Alanoud. Ghala delivered them on top of Alanoud's FastAPI base. The frontend, first listed under
 Naifah, was delivered by Jood.

@@ -1,6 +1,6 @@
 # BUNYAN AI — Final Submission: Requirements Compliance Checklist
 
-Deliverable: [BUNYAN-AI-Final-Project-Report.pdf](BUNYAN-AI-Final-Project-Report.pdf) (26 pages, A4; the two diagrams, the experiments table and the team table are on landscape pages so that every label and cell stays readable). Project status in the report was verified on 2026-12-09.
+Deliverable: [BUNYAN-AI-Final-Project-Report.pdf](BUNYAN-AI-Final-Project-Report.pdf) (24 pages, every page A4 portrait for a consistent layout; each diagram fills its own page, turned a quarter turn so every label stays readable). Project status in the report was verified on 2026-12-09.
 Editable source: [BUNYAN-AI-Final-Project-Report.md](BUNYAN-AI-Final-Project-Report.md), built with
 [`src/build_report.py`](src/build_report.py); the diagrams come from [`src/diagrams.py`](src/diagrams.py).
 
@@ -27,8 +27,8 @@ Status key: **Done** = present in the PDF and checked page by page; **Not includ
 
 | Requirement | Status | Where |
 |---|---|---|
-| Diagram A: system architecture, with explanation | Done | §2.1 (Figure 2.1 on a full landscape page, "In plain words", component table) |
-| Diagram B: AI workflow including clarification, approval, repair and failure paths, with explanation | Done | §2.2 (Figure 2.2 on a full landscape page, step list, state table) |
+| Diagram A: system architecture, with explanation | Done | §2.1 (Figure 2.1 on its own full page, "In plain words", component table) |
+| Diagram B: AI workflow including clarification, approval, repair and failure paths, with explanation | Done | §2.2 (Figure 2.2 on its own full page, step list, state table) |
 | Where a language model is used and where it is not | Done | §2.3 |
 
 ## 3. Tech Stack and Engineering Decisions
@@ -54,7 +54,7 @@ Status key: **Done** = present in the PDF and checked page by page; **Not includ
 
 | Requirement | Status | Where |
 |---|---|---|
-| Six members, roles and contributions verified from commits, PRs and `docs/team-roles.md` | Done | §5.1 |
+| Six members, roles and contributions verified from commits, PRs and `docs/team-roles.md` | Done | §5.1, followed by the Project Affiliation & Leadership block (AI Track, Tuwaiq Club – KSU, supported by Tuwaiq Academy, under the leadership of Meshal Alrashed) |
 | Project links (repository, live platform, README, docs, CI) | Done | §5.2, Appendix A |
 | Important pull requests | Done | §5.3 |
 
